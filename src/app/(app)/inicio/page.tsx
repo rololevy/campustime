@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { listCampuses } from "@/server/accreditation";
 import { getCurrentUser } from "@/server/auth";
+
+import { AccreditationForm, CampusPicker, DomainRequestForm, ProfileForm } from "./_components/forms";
 
 export const metadata: Metadata = {
   title: "Inicio",
@@ -12,46 +15,70 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <Suspense fallback={<p className="text-muted">Cargando…</p>}>
-      <Welcome />
+      <Home />
     </Suspense>
   );
 }
 
-async function Welcome() {
+const section = "rounded-2xl border border-border p-6";
+
+async function Home() {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar?next=/inicio");
 
   const active = user.affiliations.filter((a) => a.status === "active");
-  const pending = user.affiliations.some((a) => a.status === "pending_domain");
-  const name = user.displayName.split(" ")[0];
+  const pending = user.affiliations.filter((a) => a.status === "pending_domain");
+  const needsCampus = active.filter((a) => !a.campusId && !a.campusLocked && a.institutionId);
+  const campusOptions = new Map(
+    await Promise.all(
+      needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
+    ),
+  );
+  const firstName = user.displayName.split(" ")[0];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{name ? `¡Hola, ${name}!` : "¡Hola!"}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `¡Hola, ${firstName}!` : "¡Hola!"}</h1>
         <p className="mt-2 text-muted">Entraste como {user.email}.</p>
       </div>
 
-      <section aria-labelledby="acreditacion" className="rounded-2xl border border-border p-6">
+      <section aria-labelledby="perfil" className={section}>
+        <h2 id="perfil" className="mb-4 font-semibold">
+          Tu perfil
+        </h2>
+        <ProfileForm displayName={user.displayName} roleType={user.roleType} />
+      </section>
+
+      <section aria-labelledby="acreditacion" className={section}>
         <h2 id="acreditacion" className="font-semibold">
           Acreditación
         </h2>
-        {active.length > 0 ? (
-          <ul className="mt-3 space-y-1">
-            {active.map((a, index) => (
-              <li key={index} className="text-muted">
-                <span className="font-medium text-success">✓ Acreditado</span> en {a.institution}
-                {a.campus ? ` – ${a.campus}` : ""}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-muted">
-            {pending
-              ? "Tu universidad todavía no está registrada. Te avisamos cuando la sumemos."
-              : "Todavía no estás acreditado. Pronto vas a poder verificar tu mail institucional desde acá."}
-          </p>
-        )}
+
+        {active.map((a) => (
+          <div key={a.id} className="mt-3">
+            <p className="text-muted">
+              <span className="font-medium text-success">✓ Acreditado</span> en {a.institution}
+              {a.campus ? ` – ${a.campus}` : ""} <span className="text-sm">({a.email})</span>
+            </p>
+            {campusOptions.has(a.id) ? (
+              <CampusPicker affiliationId={a.id} institution={a.institution ?? ""} campuses={campusOptions.get(a.id) ?? []} />
+            ) : null}
+          </div>
+        ))}
+
+        {pending.map((a) => (
+          <DomainRequestForm key={a.id} domain={a.email.split("@")[1] ?? ""} />
+        ))}
+
+        {active.length === 0 && pending.length === 0 ? (
+          <div className="mt-3 space-y-4">
+            <p className="text-muted">
+              Para participar, confirmá que sos parte de una universidad con tu email institucional.
+            </p>
+            <AccreditationForm />
+          </div>
+        ) : null}
       </section>
     </div>
   );
