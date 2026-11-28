@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { getSupabasePublicConfig } from "@/lib/supabase/config";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { loginEmailSchema, otpCodeSchema, safeNextPath } from "@/lib/validation/auth";
 import { accreditWithLoginEmail } from "@/server/auth";
@@ -18,8 +19,29 @@ async function requestOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
+/** Consulta a Supabase si el proveedor Google está habilitado. */
+async function isGoogleEnabled(): Promise<boolean> {
+  const config = getSupabasePublicConfig();
+  if (!config) return false;
+  try {
+    const response = await fetch(`${config.url}/auth/v1/settings`, {
+      headers: { apikey: config.publishableKey },
+      signal: AbortSignal.timeout(5_000),
+    });
+    const settings = (await response.json()) as { external?: { google?: boolean } };
+    return settings.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function signInWithGoogle(formData: FormData): Promise<void> {
   const next = safeNextPath(formData.get("next"));
+  if (!(await isGoogleEnabled())) {
+    console.error("[auth] Google no está habilitado en Supabase.");
+    redirect(`/ingresar?error=google&next=${encodeURIComponent(next)}`);
+  }
+
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
