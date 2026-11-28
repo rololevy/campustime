@@ -4,8 +4,10 @@ import { Suspense } from "react";
 
 import { listCampuses } from "@/server/accreditation";
 import { getCurrentUser } from "@/server/auth";
+import { listCategories, listMySkills } from "@/server/skills";
 
 import { AccreditationForm, CampusPicker, DomainRequestForm, ProfileForm } from "./_components/forms";
+import { SkillsSection } from "./_components/skills-section";
 
 export const metadata: Metadata = {
   title: "Inicio",
@@ -34,6 +36,7 @@ async function Home() {
       needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
     ),
   );
+  const [skills, categories] = await Promise.all([listMySkills(user.id), listCategories()]);
   const firstName = user.displayName.split(" ")[0];
 
   return (
@@ -79,6 +82,16 @@ async function Home() {
             <AccreditationForm />
           </div>
         ) : null}
+      </section>
+
+      <section aria-labelledby="habilidades" className={section}>
+        <h2 id="habilidades" className="font-semibold">
+          Tus habilidades
+        </h2>
+        <p className="mt-1 mb-5 text-sm text-muted">
+          Con esto te sugerimos con quién hacer match cuando abramos los intercambios.
+        </p>
+        <SkillsSection skills={skills} categories={categories} />
       </section>
     </div>
   );
