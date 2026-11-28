@@ -27,6 +27,15 @@ export function getSupabaseAdminEnv() {
   };
 }
 
+/**
+ * Envío de emails. `EMAIL_DELIVERY=log` (solo para pruebas locales) imprime el
+ * email en la consola en vez de enviarlo; nunca se configura en Vercel.
+ */
+export function getEmailConfig(): { mode: "brevo"; apiKey: string } | { mode: "log" } {
+  if (process.env.EMAIL_DELIVERY === "log") return { mode: "log" };
+  return { mode: "brevo", apiKey: required("BREVO_API_KEY", process.env.BREVO_API_KEY) };
+}
+
 /** Devuelve la clave secreta de Turnstile, o `null` si no está configurado. */
 export function getTurnstileSecret(): string | null {
   return process.env.TURNSTILE_SECRET_KEY || null;

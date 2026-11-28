@@ -3,22 +3,34 @@ import "server-only";
 import { connection } from "next/server";
 
 import { createServerSupabase } from "@/lib/supabase/server";
+import type { MemberRole } from "@/lib/validation/waitlist";
 
 export type Affiliation = {
+  id: string;
   status: "pending_domain" | "active" | "revoked";
+  email: string;
+  institutionId: string | null;
   institution: string | null;
+  campusId: string | null;
   campus: string | null;
+  campusLocked: boolean;
 };
 
 export type CurrentUser = {
   id: string;
   email: string | null;
   displayName: string;
+  roleType: MemberRole | null;
   affiliations: Affiliation[];
 };
 
 type AffiliationRow = {
+  id: string;
   status: Affiliation["status"];
+  email: string;
+  institution_id: string | null;
+  campus_id: string | null;
+  campus_locked: boolean;
   institutions: { name: string; short_name: string | null } | null;
   campuses: { name: string; short_name: string | null } | null;
 };
@@ -37,12 +49,15 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!claims?.sub) return null;
 
   const [profile, affiliations] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", claims.sub).maybeSingle(),
+    supabase.from("profiles").select("display_name, role_type").eq("id", claims.sub).maybeSingle(),
     supabase
       .from("affiliations")
-      .select("status, institutions(name, short_name), campuses(name, short_name)")
+      .select(
+        "id, status, email, institution_id, campus_id, campus_locked, institutions(name, short_name), campuses(name, short_name)",
+      )
       .eq("user_id", claims.sub)
       .neq("status", "revoked")
+      .order("created_at")
       .returns<AffiliationRow[]>(),
   ]);
 
@@ -50,12 +65,25 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
     displayName: profile.data?.display_name ?? "",
+    roleType: (profile.data?.role_type as MemberRole | null) ?? null,
     affiliations: (affiliations.data ?? []).map((row) => ({
+      id: row.id,
       status: row.status,
+      email: row.email,
+      institutionId: row.institution_id,
       institution: row.institutions?.short_name ?? row.institutions?.name ?? null,
+      campusId: row.campus_id,
       campus: row.campuses?.short_name ?? row.campuses?.name ?? null,
+      campusLocked: row.campus_locked,
     })),
   };
+}
+
+/** Id de la persona con sesión (validando el JWT), o `null`. Para Server Actions. */
+export async function getSessionUserId(): Promise<string | null> {
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims?.sub ?? null;
 }
 
 /**
