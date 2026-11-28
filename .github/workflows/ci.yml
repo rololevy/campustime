@@ -41,7 +41,8 @@ jobs:
       - run: npm ci
       - uses: supabase/setup-cli@v3
         with:
-          version: latest
+          # Versión fija: "latest" consulta la API de GitHub y a veces choca con su límite.
+          version: 3.4.0
       - name: Levantar Supabase local (aplica las migraciones)
         run: >-
           supabase start
