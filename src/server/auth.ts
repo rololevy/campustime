@@ -1,5 +1,7 @@
 import "server-only";
 
+import { connection } from "next/server";
+
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export type Affiliation = {
@@ -26,6 +28,9 @@ type AffiliationRow = {
  * la cookie. Lee la sesión: llamala dentro de un <Suspense>.
  */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
+  // Validar el JWT compara su vencimiento con Date.now(): eso solo puede pasar en
+  // cada request, nunca en un prerender.
+  await connection();
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
