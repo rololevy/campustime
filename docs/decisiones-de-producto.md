@@ -124,3 +124,17 @@ delete from auth.mfa_factors where user_id = '<id de la persona>';
 ```
 
 La próxima vez que entre a `/admin` va a configurar la app de nuevo.
+
+## 7. Consentimiento, acceso y borrado de datos (2026-12-06)
+
+- **Consentimiento expreso** (Ley 25.326):
+  - antes de usar la app, cada persona confirma que tiene 18 años o más y acepta los Términos y la Política de privacidad, incluida la transferencia internacional;
+  - se guarda la versión aceptada (`profiles.terms_version`, solo con `accept_terms`);
+  - si `siteConfig.legalVersion` cambia, se pide aceptar de nuevo al entrar (`requireMember` manda a `/bienvenida`).
+- **Acceso:** `/cuenta` descarga un JSON con todos los datos de la persona (`export_my_data`). No incluye los reportes hechos sobre ella, para proteger a quien reportó.
+- **Supresión:** desde `/cuenta`, escribiendo BORRAR.
+  - Primero `prepare_account_deletion` cancela las clases abiertas y devuelve las reservas, y borra las entradas de la lista de espera.
+  - Después el servidor borra el usuario de Auth; lo demás cae en cascada y el saldo va al fondo solidario.
+  - Se conservan, sin identificar a la persona, los movimientos de créditos, los reportes que hizo y el registro de moderación.
+  - Llega un email de confirmación.
+- **Revisión legal:** los textos son una primera versión escrita para que se entiendan. Conviene que los revise el área legal de la facultad antes del lanzamiento público.

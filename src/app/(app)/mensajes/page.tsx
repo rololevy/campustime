@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { formatInboxTime } from "@/lib/chat";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { listConversations } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 
@@ -30,8 +29,7 @@ export default function InboxPage() {
 }
 
 async function Inbox() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/ingresar?next=/mensajes");
+  await requireMember("/mensajes");
   const [conversations, now] = await Promise.all([listConversations(), requestTime()]);
 
   if (conversations.length === 0) {

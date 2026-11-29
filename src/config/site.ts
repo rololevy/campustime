@@ -19,6 +19,11 @@ export const siteConfig = {
   contactEmail: "contacto@campustime.com.ar",
   /** Repositorio público (AGPL-3.0). */
   repositoryUrl: "https://github.com/rololevy/campustime",
-  /** Versión vigente de la política de privacidad; se guarda con cada consentimiento. */
-  privacyPolicyVersion: "2026-11-24",
+  /**
+   * Versión vigente de los Términos y la Política de privacidad (fecha). Se guarda
+   * con cada consentimiento; si cambia, se pide aceptar de nuevo al entrar.
+   */
+  legalVersion: "2026-12-06",
+  /** Versión de la política que se registra en la lista de espera. */
+  privacyPolicyVersion: "2026-12-06",
 } as const;

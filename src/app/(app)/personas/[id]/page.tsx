@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import * as z from "zod";
 
 import { WEEKDAYS } from "@/lib/availability";
 import { displayNameOrFallback, memberSubtitle, skillLabel } from "@/lib/matching";
 import { ratingSummary } from "@/lib/reviews";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 import { getMyCredits } from "@/server/credits";
@@ -46,8 +46,7 @@ async function MemberView({
   searchParams: PageProps<"/personas/[id]">["searchParams"];
 }) {
   const [{ id }, { habilidad }] = await Promise.all([params, searchParams]);
-  const user = await getCurrentUser();
-  if (!user) redirect(`/ingresar?next=/personas/${encodeURIComponent(id)}`);
+  const user = await requireMember(`/personas/${id}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
   const [result, credits, now, chats, reviews] = await Promise.all([

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { listCampuses } from "@/server/accreditation";
 import { getMyStaffRole } from "@/server/admin";
 import { countPending } from "@/lib/sessions";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { requestTime } from "@/server/clock";
 import { listMyAvailability } from "@/server/availability";
 import { getMyCredits } from "@/server/credits";
@@ -37,8 +36,7 @@ export default function HomePage() {
 const section = "rounded-2xl border border-border p-6";
 
 async function Home() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/ingresar?next=/inicio");
+  const user = await requireMember("/inicio");
 
   const active = user.affiliations.filter((a) => a.status === "active");
   const pending = user.affiliations.filter((a) => a.status === "pending_domain");

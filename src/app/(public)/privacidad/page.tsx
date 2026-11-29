@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Política de privacidad",
-  description: `Qué datos guarda ${siteConfig.name}, para qué los usa y cómo ejercer tus derechos.`,
+  description: `Qué datos guarda ${siteConfig.name}, para qué los usa, quién los ve y cómo ejercer tus derechos.`,
 };
 
-const PENDING = "(a completar antes de publicar)";
+const strong = "text-foreground";
+const linkClass = "font-medium text-primary underline underline-offset-2";
 
 export default function PrivacyPage() {
-  const controller = siteConfig.dataController || PENDING;
   const contact = siteConfig.contactEmail;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <header className="border-b border-border pb-8">
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">Versión {siteConfig.privacyPolicyVersion}</p>
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">Versión {siteConfig.legalVersion}</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">Política de privacidad</h1>
         <p className="mt-4 text-lg text-muted">
-          Esta versión cubre la lista de espera previa al lanzamiento. Cuando abra la plataforma la vamos a
-          ampliar y te vamos a avisar antes de que cambie.
+          Qué datos guardamos, para qué, quién los ve y cómo podés descargarlos o borrarlos. La escribimos para que se entienda; si algo no queda claro,
+          preguntanos.
         </p>
       </header>
 
@@ -28,15 +29,10 @@ export default function PrivacyPage() {
         <section>
           <h2>Quién es responsable de tus datos</h2>
           <p>
-            Responsable de la base de datos: <strong className="text-foreground">{controller}</strong>.
-            {" "}Contacto:{" "}
-            {contact ? (
-              <a href={`mailto:${contact}`} className="font-medium text-primary underline underline-offset-2">
-                {contact}
-              </a>
-            ) : (
-              <strong className="text-foreground">{PENDING}</strong>
-            )}
+            Responsable de la base de datos: <strong className={strong}>{siteConfig.dataController}</strong>. Contacto:{" "}
+            <a href={`mailto:${contact}`} className={linkClass}>
+              {contact}
+            </a>
             .
           </p>
         </section>
@@ -44,94 +40,166 @@ export default function PrivacyPage() {
         <section>
           <h2>Qué datos guardamos</h2>
           <ul>
-            <li>Tu email.</li>
-            <li>La universidad, la sede y el rol que nos indiques (estudiante, docente o nodocente).</li>
-            <li>Lo que contaste que podés enseñar y que querés aprender.</li>
-            <li>La institución y la sede que detectamos a partir del dominio de tu email, si está registrado.</li>
-            <li>La fecha en que te anotaste y la versión de esta política que aceptaste.</li>
+            <li>
+              <strong className={strong}>Para entrar:</strong> tu email de ingreso (si usás Google, también el nombre que te muestra Google). No usamos
+              contraseñas.
+            </li>
+            <li>
+              <strong className={strong}>Tu perfil:</strong> nombre, rol (estudiante, docente o nodocente), lo que podés enseñar y querés aprender, tu nivel y
+              tus horarios.
+            </li>
+            <li>
+              <strong className={strong}>Tu acreditación:</strong> el email institucional que verificás y la universidad y sede que corresponden.
+            </li>
+            <li>
+              <strong className={strong}>Tu actividad:</strong> clases pedidas y dadas (fecha, duración, mensaje y link de la videollamada), mensajes del
+              chat, reseñas, créditos y sus movimientos, reportes y bloqueos que hagas.
+            </li>
+            <li>
+              <strong className={strong}>Lista de espera:</strong> si te anotaste antes del lanzamiento, los datos de ese formulario.
+            </li>
+            <li>
+              <strong className={strong}>Datos técnicos:</strong> cookies de sesión (para mantenerte adentro) y los registros que guardan nuestros
+              proveedores al prestar el servicio, como la dirección IP.
+            </li>
           </ul>
-          <p>No pedimos DNI, teléfono, domicilio ni contraseñas.</p>
+          <p>No pedimos DNI, teléfono ni domicilio, y no usamos cookies de publicidad ni de seguimiento.</p>
         </section>
 
         <section>
           <h2>Para qué los usamos</h2>
           <ul>
-            <li>Avisarte cuando abramos en tu universidad o sede.</li>
-            <li>Planificar la apertura por oleadas, según dónde haya más gente anotada.</li>
-            <li>Armar el catálogo inicial de materias y habilidades. Para esto usamos datos agregados, sin identificarte.</li>
+            <li>Hacer funcionar {siteConfig.name}: acreditarte, sugerirte personas, coordinar clases, el chat y los créditos.</li>
+            <li>Cuidar la comunidad: revisar reportes, resolver disputas y evitar fraudes.</li>
+            <li>Mandarte emails sobre tu actividad (pedidos, confirmaciones, avisos de moderación). No mandamos publicidad.</li>
+            <li>Estadísticas agregadas, sin identificarte, para mejorar el servicio.</li>
           </ul>
-          <p>No vendemos tus datos, no los cedemos a terceros para publicidad y no te vamos a mandar spam.</p>
+          <p>No vendemos tus datos ni los cedemos a terceros para publicidad.</p>
+        </section>
+
+        <section>
+          <h2>Quién ve qué</h2>
+          <ul>
+            <li>
+              Tu nombre, rol, universidad, sede, habilidades, horarios, clases dadas y reseñas recibidas los ven otras personas acreditadas. Si hay un
+              bloqueo entre dos personas, dejan de verse.
+            </li>
+            <li>
+              <strong className={strong}>Tu email nunca se muestra</strong> a otras personas.
+            </li>
+            <li>Los mensajes los ven solo las dos personas de la conversación.</li>
+            <li>
+              Moderación ve los reportes, con una copia del mensaje o la reseña reportada, y los datos necesarios para resolver disputas. No lee los chats.
+            </li>
+            <li>
+              Quien opera {siteConfig.name} tiene acceso técnico a la base de datos y lo usa solo para mantenimiento, seguridad o si lo exige la ley.
+            </li>
+          </ul>
         </section>
 
         <section>
           <h2>Con qué base legal</h2>
           <p>
-            Con tu consentimiento, que nos das al anotarte, conforme a la Ley 25.326 de Protección de los Datos
-            Personales. Podés retirarlo en cualquier momento pidiendo la baja.
+            Con tu consentimiento, que nos das al aceptar esta política, conforme a la Ley 25.326 de Protección de los Datos Personales. Podés retirarlo
+            cuando quieras borrando tu cuenta.
           </p>
         </section>
 
         <section>
-          <h2>Dónde se guardan y quiénes nos ayudan a procesarlos</h2>
+          <h2>Dónde se guardan y quiénes nos ayudan</h2>
           <ul>
             <li>
-              <strong className="text-foreground">Supabase</strong>: base de datos, con servidores en São Paulo,
-              Brasil.
+              <strong className={strong}>Supabase</strong>: base de datos, ingreso y chat en tiempo real, con servidores en São Paulo, Brasil.
             </li>
             <li>
-              <strong className="text-foreground">Vercel</strong>: alojamiento del sitio web, con infraestructura
-              en distintos países, incluido Estados Unidos.
+              <strong className={strong}>Vercel</strong>: alojamiento del sitio, con servidores en São Paulo y una red de distribución que incluye Estados
+              Unidos.
             </li>
             <li>
-              <strong className="text-foreground">Cloudflare</strong>: verificación anti-bots del formulario
-              (Turnstile).
+              <strong className={strong}>Brevo</strong>: envío de emails, en la Unión Europea.
+            </li>
+            <li>
+              <strong className={strong}>Cloudflare</strong>: dominio, verificación anti-bots (Turnstile) y reenvío del email de contacto, en Estados Unidos y
+              otros países.
+            </li>
+            <li>
+              <strong className={strong}>Google</strong>: solo si elegís entrar con tu cuenta de Google.
             </li>
           </ul>
           <p>
-            Al anotarte aceptás que tus datos se alojen en servidores fuera de la Argentina, con proveedores que
-            aplican medidas de seguridad técnicas y organizativas. Usamos estos servicios solo para operar{" "}
-            {siteConfig.name}.
+            Al aceptar esta política autorizás que tus datos se guarden en servidores fuera de la Argentina, con proveedores que aplican medidas de
+            seguridad técnicas y organizativas. Los usamos solo para operar {siteConfig.name}. Los links de videollamada llevan a servicios de terceros
+            (Meet, Zoom, Jitsi u otros) que tienen sus propias políticas.
           </p>
         </section>
 
         <section>
           <h2>Cuánto tiempo los conservamos</h2>
-          <p>
-            Hasta que abramos en tu universidad y, como máximo, doce meses después. Si pedís la baja antes, los
-            borramos.
-          </p>
+          <ul>
+            <li>Mientras tengas tu cuenta.</li>
+            <li>
+              Si la borrás, eliminamos tu perfil, tus afiliaciones, habilidades, horarios, clases, chats, reseñas y bloqueos. Las clases pendientes se
+              cancelan y los créditos reservados vuelven a cada persona.
+            </li>
+            <li>
+              Se conservan sin tu identificación: los movimientos de créditos (para que los saldos del resto sigan en orden), los reportes que hiciste y el
+              registro de acciones de moderación.
+            </li>
+            <li>Los datos de la lista de espera, hasta doce meses después del lanzamiento en tu universidad, o hasta que borres tu cuenta.</li>
+          </ul>
         </section>
 
         <section>
           <h2>Cómo los protegemos</h2>
           <p>
-            Toda la comunicación viaja cifrada (HTTPS). La lista de espera no es accesible desde el navegador:
-            solo la lee el servidor de {siteConfig.name}, con acceso restringido.
+            Todo viaja cifrado (HTTPS). No guardamos contraseñas. La base de datos controla qué puede ver cada persona fila por fila, y el equipo de
+            moderación entra al panel con verificación en dos pasos.
           </p>
         </section>
 
         <section>
           <h2>Tus derechos</h2>
+          <ul>
+            <li>
+              <strong className={strong}>Acceso:</strong> descargá todos tus datos desde{" "}
+              <Link href="/cuenta" className={linkClass}>
+                Cuenta
+              </Link>
+              .
+            </li>
+            <li>
+              <strong className={strong}>Rectificación:</strong> editá tu perfil desde tu inicio.
+            </li>
+            <li>
+              <strong className={strong}>Supresión:</strong> borrá tu cuenta desde{" "}
+              <Link href="/cuenta" className={linkClass}>
+                Cuenta
+              </Link>
+              .
+            </li>
+          </ul>
           <p>
-            Podés pedir acceso a tus datos, que los corrijamos, los actualicemos o los borremos escribiendo al
-            contacto indicado arriba. Respondemos los pedidos de acceso dentro de los 10 días corridos y los de
-            rectificación o supresión dentro de los 5 días hábiles, como establece la ley.
+            También podés pedirlo escribiendo a {contact}. Respondemos los pedidos de acceso dentro de los 10 días corridos y los de rectificación o
+            supresión dentro de los 5 días hábiles, como establece la ley.
           </p>
           <p className="rounded-2xl border border-border bg-surface p-5 text-sm">
-            El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en
-            forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al
-            efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La AGENCIA DE ACCESO
-            A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la
-            atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus
-            derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.
+            El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a
+            seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La
+            AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las
+            denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de
+            protección de datos personales.
           </p>
+        </section>
+
+        <section>
+          <h2>Menores de edad</h2>
+          <p>{siteConfig.name} es solo para personas de 18 años o más.</p>
         </section>
 
         <section>
           <h2>Cambios en esta política</h2>
           <p>
-            Si la cambiamos, publicamos la nueva versión en esta página con su fecha y te avisamos por email
-            antes de que rija.
+            Si la cambiamos, publicamos la nueva versión acá con su fecha, te avisamos por email y te pedimos que la aceptes la próxima vez que entres.
           </p>
         </section>
       </div>

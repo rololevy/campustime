@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { formatCredits, movementLabel } from "@/lib/credits";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
 import { outcomeLabel, sessionStage } from "@/lib/sessions";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { requestTime } from "@/server/clock";
 import { getMyCredits } from "@/server/credits";
 import { myRatingsBySession } from "@/server/reviews";
@@ -45,8 +44,7 @@ export default function HistoryPage({ searchParams }: PageProps<"/historial">) {
 }
 
 async function History({ searchParams }: { searchParams: PageProps<"/historial">["searchParams"] }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/ingresar?next=/historial");
+  const user = await requireMember("/historial");
 
   const [{ ver }, sessions, credits, ratings, now] = await Promise.all([
     searchParams,

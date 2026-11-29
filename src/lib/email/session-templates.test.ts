@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  accountDeletedEmail,
   disputeSettledEmail,
   domainApprovedEmail,
   donationEmail,
@@ -86,5 +87,13 @@ describe("emails de moderación", () => {
     const refunded = disputeSettledEmail({ to: "x@example.com", skillName: "Python", when: "martes", paid: false, credits: "1 crédito" });
     expect(refunded.text).toContain("volvieron a quien iba a aprender");
     expect(domainApprovedEmail({ to: "x@example.com", domain: "nueva.edu.ar" }).text).toContain("nueva.edu.ar");
+  });
+});
+
+describe("accountDeletedEmail", () => {
+  it("confirma el borrado", () => {
+    const email = accountDeletedEmail("x@example.com");
+    expect(email.subject).toBe("Borramos tu cuenta de CampusTime");
+    expect(email.text).toContain("fondo solidario");
   });
 });

@@ -16,6 +16,9 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Pie de página" className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted">
+          <Link href="/terminos" className="hover:text-foreground">
+            Términos y condiciones
+          </Link>
           <Link href="/privacidad" className="hover:text-foreground">
             Política de privacidad
           </Link>
