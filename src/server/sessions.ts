@@ -14,6 +14,7 @@ type SessionRow = {
   meeting_url: string | null;
   paid: boolean;
   teacher_confirmed_at: string | null;
+  completed_at: string | null;
   cancelled_by: string | null;
   disputed_by: string | null;
   dispute_reason: string | null;
@@ -23,7 +24,7 @@ type SessionRow = {
 };
 
 export const SESSION_SELECT =
-  "id, status, teacher_id, learner_id, starts_at, duration_minutes, note, meeting_url, paid, teacher_confirmed_at, cancelled_by, disputed_by, dispute_reason, skills(name), teacher:profiles!sessions_teacher_id_fkey(display_name), learner:profiles!sessions_learner_id_fkey(display_name)";
+  "id, status, teacher_id, learner_id, starts_at, duration_minutes, note, meeting_url, paid, teacher_confirmed_at, completed_at, cancelled_by, disputed_by, dispute_reason, skills(name), teacher:profiles!sessions_teacher_id_fkey(display_name), learner:profiles!sessions_learner_id_fkey(display_name)";
 
 const UNKNOWN_PERSON = "Una persona que ya no está en CampusTime";
 
@@ -43,6 +44,7 @@ export function toSessionItem(row: SessionRow, userId: string): SessionItem {
     meetingUrl: row.meeting_url,
     paid: row.paid,
     teacherConfirmedAt: row.teacher_confirmed_at,
+    completedAt: row.completed_at,
     cancelledByMe: row.cancelled_by === userId,
     disputedByMe: row.disputed_by === userId,
     disputeReason: row.dispute_reason,
@@ -50,9 +52,9 @@ export function toSessionItem(row: SessionRow, userId: string): SessionItem {
 }
 
 /** Sesiones donde la persona enseña o aprende (RLS ya limita a las propias). */
-export async function listMySessions(userId: string): Promise<SessionItem[]> {
+export async function listMySessions(userId: string, limit = 100): Promise<SessionItem[]> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("sessions").select(SESSION_SELECT).order("starts_at", { ascending: false }).limit(100);
+  const { data, error } = await supabase.from("sessions").select(SESSION_SELECT).order("starts_at", { ascending: false }).limit(limit);
   if (error) console.error("[sesiones] list:", error.message);
   return ((data as unknown as SessionRow[] | null) ?? []).map((row) => toSessionItem(row, userId));
 }

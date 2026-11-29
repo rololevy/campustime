@@ -6,12 +6,15 @@ import * as z from "zod";
 
 import { WEEKDAYS } from "@/lib/availability";
 import { displayNameOrFallback, memberSubtitle, skillLabel } from "@/lib/matching";
+import { ratingSummary } from "@/lib/reviews";
 import { getCurrentUser } from "@/server/auth";
 import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 import { getMyCredits } from "@/server/credits";
 import { getMember } from "@/server/matching";
+import { listMemberReviews } from "@/server/reviews";
 
+import { DonateForm } from "./_components/donate-form";
 import { RequestForm } from "./_components/request-form";
 
 export const metadata: Metadata = {
@@ -22,6 +25,7 @@ export const metadata: Metadata = {
 const section = "rounded-2xl border border-border p-6";
 const chip = "rounded-full border border-border bg-surface px-3 py-1 text-sm";
 const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
+const reviewDate = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
 
 export default function MemberPage({ params, searchParams }: PageProps<"/personas/[id]">) {
   return (
@@ -43,7 +47,13 @@ async function MemberView({
   if (!user) redirect(`/ingresar?next=/personas/${encodeURIComponent(id)}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [result, credits, now, chats] = await Promise.all([getMember(id), getMyCredits(user.id), requestTime(), conversationsByPerson()]);
+  const [result, credits, now, chats, reviews] = await Promise.all([
+    getMember(id),
+    getMyCredits(user.id),
+    requestTime(),
+    conversationsByPerson(),
+    listMemberReviews(id),
+  ]);
   if (!result.ok) {
     if (result.reason === "not_found") notFound();
     return (
@@ -78,6 +88,9 @@ async function MemberView({
           {member.sessionsGiven > 0
             ? `Dio ${member.sessionsGiven} ${member.sessionsGiven === 1 ? "clase" : "clases"} en CampusTime.`
             : "Todavía no dio clases en CampusTime."}
+          {ratingSummary(member.rating, member.reviews) ? (
+            <span className="ml-2 font-medium text-foreground">{ratingSummary(member.rating, member.reviews)}</span>
+          ) : null}
         </p>
         {member.bio ? <p className="mt-4 whitespace-pre-line">{member.bio}</p> : null}
         {chats.has(member.id) ? (
@@ -177,6 +190,45 @@ async function MemberView({
           <p className="mt-2 text-sm text-muted">Todavía no cargó nada.</p>
         )}
       </section>
+
+      <section aria-labelledby="resenas" className={section}>
+        <h2 id="resenas" className="font-semibold">
+          Reseñas
+        </h2>
+        {reviews.length > 0 ? (
+          <ul className="mt-3 divide-y divide-border">
+            {reviews.map((review) => (
+              <li key={review.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                <p>
+                  <span className="text-accent" aria-hidden="true">
+                    {"★".repeat(review.rating)}
+                  </span>
+                  <span className="text-border" aria-hidden="true">
+                    {"★".repeat(5 - review.rating)}
+                  </span>
+                  <span className="sr-only">{review.rating} de 5 estrellas</span>
+                </p>
+                {review.comment ? <p className="whitespace-pre-line">{review.comment}</p> : null}
+                <p className="text-sm text-muted">
+                  {review.reviewerName} · {review.revieweeRole === "teacher" ? `aprendió ${review.skillName}` : `le enseñó ${review.skillName}`} ·{" "}
+                  {reviewDate.format(new Date(review.createdAt))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Todavía no tiene reseñas publicadas.</p>
+        )}
+      </section>
+
+      {!isMe && credits ? (
+        <section aria-labelledby="regalar" className={section}>
+          <h2 id="regalar" className="mb-3 font-semibold">
+            Regalar créditos
+          </h2>
+          <DonateForm toUserId={member.id} name={displayNameOrFallback(member.displayName)} availableMinutes={credits.summary.available} />
+        </section>
+      ) : null}
     </div>
   );
 }

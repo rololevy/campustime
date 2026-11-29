@@ -4,6 +4,7 @@ import { formatCredits } from "@/lib/credits";
 import { formatSessionWhen } from "@/lib/scheduling";
 import { outcomeLabel, type SessionItem, type Stage } from "@/lib/sessions";
 
+import { ReviewForm } from "./review-form";
 import { SessionActions } from "./session-actions";
 
 const BADGE: Record<Stage, { label: string; className: string }> = {
@@ -53,8 +54,18 @@ const PAST_BADGE: Partial<Record<SessionItem["status"], string>> = {
   refunded: "Sin confirmar",
 };
 
-/** `conversationId`: el chat con la otra persona, si existe. */
-export function SessionCard({ session, stage, conversationId }: { session: SessionItem; stage: Stage; conversationId?: string }) {
+type Props = {
+  session: SessionItem;
+  stage: Stage;
+  /** El chat con la otra persona, si existe. */
+  conversationId?: string;
+  /** Mi calificación de esta clase, si ya la di. */
+  myRating?: number;
+  /** Clase completada que todavía puedo calificar. */
+  canRate?: boolean;
+};
+
+export function SessionCard({ session, stage, conversationId, myRating, canRate = false }: Props) {
   const badge =
     stage === "past"
       ? {
@@ -98,6 +109,20 @@ export function SessionCard({ session, stage, conversationId }: { session: Sessi
           Entrar a la videollamada ↗
         </a>
       ) : null}
+
+      {myRating ? (
+        <p className="text-sm">
+          <span className="text-muted">Tu calificación: </span>
+          <span className="text-accent" aria-hidden="true">
+            {"★".repeat(myRating)}
+          </span>
+          <span className="text-border" aria-hidden="true">
+            {"★".repeat(5 - myRating)}
+          </span>
+          <span className="sr-only">{myRating} de 5 estrellas</span>
+        </p>
+      ) : null}
+      {canRate ? <ReviewForm sessionId={session.id} otherName={session.otherName} /> : null}
 
       <SessionActions sessionId={session.id} stage={stage} otherName={session.otherName} />
 

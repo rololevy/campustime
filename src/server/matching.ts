@@ -17,6 +17,8 @@ type MatchRow = {
   same_institution: boolean;
   has_availability: boolean;
   sessions_given: number;
+  rating: string | number | null;
+  reviews: number | null;
   score: number;
 };
 
@@ -45,6 +47,8 @@ export async function findTeachers(skillId: string | null): Promise<FindResult> 
       sameInstitution: row.same_institution,
       hasAvailability: row.has_availability,
       sessionsGiven: row.sessions_given,
+      rating: row.rating === null ? null : Number(row.rating),
+      reviews: row.reviews ?? 0,
       score: row.score,
     })),
   };
@@ -61,9 +65,13 @@ export type Member = {
   learns: { id: string; name: string }[];
   availability: { weekday: number; start: string; end: string }[];
   sessionsGiven: number;
+  rating: number | null;
+  reviews: number;
 };
 
-type MemberJson = Omit<Member, "displayName" | "roleType" | "sessionsGiven"> & {
+type MemberJson = Omit<Member, "displayName" | "roleType" | "sessionsGiven" | "rating" | "reviews"> & {
+  rating: number | null;
+  reviews: number | null;
   display_name: string;
   role_type: MemberRole | null;
   sessions_given: number;
@@ -94,6 +102,8 @@ export async function getMember(userId: string): Promise<MemberResult> {
       learns: row.learns,
       availability: row.availability,
       sessionsGiven: row.sessions_given,
+      rating: row.rating === null ? null : Number(row.rating),
+      reviews: row.reviews ?? 0,
     },
   };
 }

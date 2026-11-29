@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import * as z from "zod";
 
+import { reviewSchema } from "@/lib/reviews";
 import { disputeReasonSchema, meetingUrlSchema, requestSessionSchema } from "@/lib/sessions";
 import { getSessionUserId } from "@/server/auth";
+import { submitReview } from "@/server/reviews";
 import { notifySession } from "@/server/session-notifications";
 import { cancelSession, confirmSession, openDispute, requestSession, respondSession } from "@/server/sessions";
 
@@ -99,6 +101,24 @@ export async function disputeSessionAction(_previous: ActionState, formData: For
   const result = await openDispute(sessionId.data, reason.data);
   if (!result.ok) return { status: "error", message: result.message };
   after(() => notifySession(sessionId.data, "disputed", userId));
+  refresh();
+  return { status: "success" };
+}
+
+export async function reviewSessionAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const userId = await getSessionUserId();
+  if (!userId) return NOT_SIGNED_IN;
+  const parsed = reviewSchema.safeParse({
+    sessionId: formData.get("sessionId"),
+    rating: formData.get("rating") ?? "",
+    comment: formData.get("comment") ?? "",
+  });
+  if (!parsed.success) return firstIssue(parsed.error);
+
+  const result = await submitReview(parsed.data.sessionId, parsed.data.rating, parsed.data.comment);
+  if (!result.ok) return { status: "error", message: result.message };
+  // Si la otra persona todavía no calificó, le avisamos (doble ciego).
+  if (!result.published) after(() => notifySession(parsed.data.sessionId, "reviewed", userId));
   refresh();
   return { status: "success" };
 }

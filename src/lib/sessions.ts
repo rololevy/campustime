@@ -18,6 +18,7 @@ export type SessionItem = {
   meetingUrl: string | null;
   paid: boolean;
   teacherConfirmedAt: string | null;
+  completedAt: string | null;
   cancelledByMe: boolean;
   disputedByMe: boolean;
   disputeReason: string | null;
