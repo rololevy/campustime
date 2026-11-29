@@ -67,9 +67,11 @@ export type Member = {
   sessionsGiven: number;
   rating: number | null;
   reviews: number;
+  blockedByMe: boolean;
 };
 
-type MemberJson = Omit<Member, "displayName" | "roleType" | "sessionsGiven" | "rating" | "reviews"> & {
+type MemberJson = Omit<Member, "displayName" | "roleType" | "sessionsGiven" | "rating" | "reviews" | "blockedByMe"> & {
+  blocked_by_me: boolean | null;
   rating: number | null;
   reviews: number | null;
   display_name: string;
@@ -104,6 +106,7 @@ export async function getMember(userId: string): Promise<MemberResult> {
       sessionsGiven: row.sessions_given,
       rating: row.rating === null ? null : Number(row.rating),
       reviews: row.reviews ?? 0,
+      blockedByMe: Boolean(row.blocked_by_me),
     },
   };
 }

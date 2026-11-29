@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 import { formatCredits } from "./credits";
+import { BLOCKED_MESSAGE } from "./moderation";
 import { DURATIONS, toInstant } from "./scheduling";
 
 export type SessionStatus = "requested" | "accepted" | "rejected" | "cancelled" | "expired" | "completed" | "disputed" | "refunded";
@@ -91,6 +92,7 @@ export function outcomeLabel(session: Pick<SessionItem, "status" | "role" | "pai
 }
 
 const ERRORS: Record<string, string> = {
+  blocked: BLOCKED_MESSAGE,
   not_authenticated: "Tu sesión venció. Volvé a ingresar.",
   not_accredited: "Necesitás estar acreditado para pedir o dar clases.",
   cannot_request_yourself: "No podés pedirte una clase a vos.",

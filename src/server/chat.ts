@@ -45,7 +45,7 @@ export async function conversationsByPerson(): Promise<Map<string, string>> {
 
 const MESSAGES_SHOWN = 200;
 
-export type Conversation = { id: string; otherId: string; otherName: string; messages: ChatMessage[] };
+export type Conversation = { id: string; otherId: string; otherName: string; blockedByMe: boolean; messages: ChatMessage[] };
 
 export async function getConversation(conversationId: string, userId: string): Promise<Conversation | null> {
   const supabase = await createServerSupabase();
@@ -57,7 +57,7 @@ export async function getConversation(conversationId: string, userId: string): P
   if (!conversation) return null;
 
   const otherId = conversation.user_a === userId ? conversation.user_b : conversation.user_a;
-  const [{ data: rows, error }, { data: profile }] = await Promise.all([
+  const [{ data: rows, error }, { data: profile }, { data: block }] = await Promise.all([
     supabase
       .from("messages")
       .select("id, body, sender_id, created_at")
@@ -66,12 +66,15 @@ export async function getConversation(conversationId: string, userId: string): P
       .limit(MESSAGES_SHOWN),
     // RLS: el nombre se ve si las dos personas siguen acreditadas.
     supabase.from("profiles").select("display_name").eq("id", otherId).maybeSingle<{ display_name: string }>(),
+    // RLS: solo se ven los bloqueos propios.
+    supabase.from("blocks").select("blocked_id").eq("blocked_id", otherId).maybeSingle(),
   ]);
   if (error) console.error("[chat] messages:", error.message);
 
   return {
     id: conversation.id,
     otherId,
+    blockedByMe: Boolean(block),
     otherName: profile ? profile.display_name.trim() || "Persona sin nombre" : "Una persona que ya no está en CampusTime",
     messages: ((rows as { id: string; body: string; sender_id: string | null; created_at: string }[] | null) ?? [])
       .toReversed()

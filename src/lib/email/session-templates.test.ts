@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { donationEmail, escapeHtml, sessionEmail, type SessionEvent } from "./session-templates";
+import { donationEmail, escapeHtml, reportModerationEmail, sessionEmail, type SessionEvent } from "./session-templates";
 
 const data = {
   to: "caro@example.com",
@@ -48,5 +48,23 @@ describe("donationEmail", () => {
     const email = donationEmail({ to: "lu@example.com", actorName: "Teo", credits: "1 crédito", memo: "Por <la> ayuda" });
     expect(email.subject).toBe("Teo te regaló 1 crédito");
     expect(email.html).toContain("Por &lt;la&gt; ayuda");
+  });
+});
+
+describe("reportModerationEmail", () => {
+  it("incluye el contenido reportado escapado", () => {
+    const email = reportModerationEmail({
+      to: "contacto@campustime.com.ar",
+      reportId: "r1",
+      reporter: "Ana",
+      reported: "Beto",
+      reportedId: "b1",
+      context: "mensaje",
+      reason: "Acoso, insultos o amenazas",
+      snapshot: "<script>alert(1)</script>",
+    });
+    expect(email.subject).toBe("[Moderación] Reporte: Acoso, insultos o amenazas");
+    expect(email.html).toContain("&lt;script&gt;");
+    expect(email.html).not.toContain("<script>");
   });
 });

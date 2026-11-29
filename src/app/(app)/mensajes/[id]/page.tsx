@@ -9,6 +9,9 @@ import { getCurrentUser } from "@/server/auth";
 import { getConversation } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 
+import { BlockButton, UnblockButton } from "../../_components/block-controls";
+import { ReportButton } from "../../_components/report-button";
+
 import { ChatRoom } from "./_components/chat-room";
 
 export const metadata: Metadata = {
@@ -53,8 +56,21 @@ async function ConversationView({ params }: { params: PageProps<"/mensajes/[id]"
           </Link>
           .
         </p>
+        {conversation.blockedByMe ? (
+          <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
+            <p>Bloqueaste a {conversation.otherName}. No pueden escribirse.</p>
+            <UnblockButton userId={conversation.otherId} name={conversation.otherName} />
+          </div>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <ReportButton reportedId={conversation.otherId} reportedName={conversation.otherName} context="profile" />
+            <BlockButton userId={conversation.otherId} name={conversation.otherName} />
+          </div>
+        )}
       </div>
       <ChatRoom
+        other={{ id: conversation.otherId, name: conversation.otherName }}
+        canWrite={!conversation.blockedByMe}
         conversationId={conversation.id}
         messages={conversation.messages}
         nowMs={now.getTime()}

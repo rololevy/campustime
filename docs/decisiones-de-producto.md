@@ -63,3 +63,23 @@ Invariantes que verifican los tests: la suma de todos los saldos es cero (la cue
 | `match_max_experience_points` | 3 | "Dio N clases" (1 punto por clase, con tope) |
 
 Las clases son virtuales, así que la sede suma puntos pero no filtra resultados. Falta excluir a las personas bloqueadas, que llega con la Fase 3. Las reseñas se sumarán al puntaje cuando existan.
+
+## 5. Reportes y bloqueos (2026-12-03)
+
+- **Bloquear** aplica en las dos direcciones:
+  - no se ven en la búsqueda;
+  - para quien fue bloqueada, el perfil de quien bloqueó no existe;
+  - no pueden pedirse clases, escribirse ni regalarse créditos (lo aseguran triggers en la base);
+  - las clases futuras pendientes entre ellas se cancelan y se devuelven las reservas.
+
+  No se le avisa a la otra persona: si intenta algo, ve un mensaje neutro ("hay un bloqueo de por medio").
+- **Reportar** se puede hacer desde un perfil, un mensaje o una reseña. Motivos:
+  - acoso;
+  - contenido inapropiado;
+  - pedir que le hagan trabajos o exámenes;
+  - fraude con créditos;
+  - spam;
+  - otro (con detalle obligatorio).
+
+  Se guarda una copia del contenido como evidencia. Moderación recibe un mail con cada reporte. Hay un tope de 10 reportes por persona por día (`reports_max_per_day`). Quien reporta puede bloquear en el mismo paso.
+- Hasta que exista el panel de moderación, los reportes se revisan en `public.reports` desde Supabase Studio.

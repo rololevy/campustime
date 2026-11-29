@@ -3,7 +3,8 @@ import "server-only";
 import { siteConfig } from "@/config/site";
 import { sendEmail } from "@/lib/email/send";
 import { formatCredits } from "@/lib/credits";
-import { disputeModerationEmail, donationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
+import { disputeModerationEmail, donationEmail, reportModerationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
+import { CONTEXT_LABELS, REASON_LABELS, type ReportReason } from "@/lib/moderation";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -77,5 +78,45 @@ export async function notifyDonation(fromId: string, toId: string, minutes: numb
     );
   } catch (error) {
     console.error(`[créditos] aviso de regalo a ${toId}:`, (error as Error).message);
+  }
+}
+
+/** Avisa a moderación de un reporte nuevo (con la evidencia guardada). */
+export async function notifyReport(reportId: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("reports")
+      .select(
+        "id, context, reason, details, content_snapshot, reported_id, reporter:profiles!reports_reporter_id_fkey(display_name), reported:profiles!reports_reported_id_fkey(display_name)",
+      )
+      .eq("id", reportId)
+      .single();
+    if (error || !data) throw new Error(error?.message ?? "reporte no encontrado");
+    const row = data as unknown as {
+      id: string;
+      context: keyof typeof CONTEXT_LABELS;
+      reason: ReportReason;
+      details: string | null;
+      content_snapshot: string | null;
+      reported_id: string;
+      reporter: { display_name: string } | null;
+      reported: { display_name: string } | null;
+    };
+    await sendEmail(
+      reportModerationEmail({
+        to: siteConfig.contactEmail,
+        reportId: row.id,
+        reporter: row.reporter?.display_name || "?",
+        reported: row.reported?.display_name || "?",
+        reportedId: row.reported_id,
+        context: CONTEXT_LABELS[row.context],
+        reason: REASON_LABELS[row.reason],
+        details: row.details,
+        snapshot: row.content_snapshot,
+      }),
+    );
+  } catch (error) {
+    console.error(`[moderación] aviso del reporte ${reportId}:`, (error as Error).message);
   }
 }

@@ -14,6 +14,9 @@ import { getMyCredits } from "@/server/credits";
 import { getMember } from "@/server/matching";
 import { listMemberReviews } from "@/server/reviews";
 
+import { BlockButton, UnblockButton } from "../../_components/block-controls";
+import { ReportButton } from "../../_components/report-button";
+
 import { DonateForm } from "./_components/donate-form";
 import { RequestForm } from "./_components/request-form";
 
@@ -75,6 +78,8 @@ async function MemberView({
   const member = result.member;
   const isMe = member.id === user.id;
   const subtitle = memberSubtitle(member);
+  const name = displayNameOrFallback(member.displayName);
+  const blocked = member.blockedByMe;
 
   return (
     <div className="space-y-6">
@@ -93,7 +98,13 @@ async function MemberView({
           ) : null}
         </p>
         {member.bio ? <p className="mt-4 whitespace-pre-line">{member.bio}</p> : null}
-        {chats.has(member.id) ? (
+        {blocked ? (
+          <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
+            <p>Bloqueaste a {name}. No se ven en la búsqueda y no pueden escribirse ni pedirse clases.</p>
+            <UnblockButton userId={member.id} name={name} />
+          </div>
+        ) : null}
+        {chats.has(member.id) && !blocked ? (
           <Link
             href={`/mensajes/${chats.get(member.id)}`}
             className="mt-4 inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -157,7 +168,7 @@ async function MemberView({
         )}
       </section>
 
-      {!isMe && member.teaches.length > 0 && member.availability.length > 0 ? (
+      {!isMe && !blocked && member.teaches.length > 0 && member.availability.length > 0 ? (
         <section aria-labelledby="pedir" className={section}>
           <h2 id="pedir" className="mb-4 font-semibold">
             Pedile una clase
@@ -213,6 +224,9 @@ async function MemberView({
                   {review.reviewerName} · {review.revieweeRole === "teacher" ? `aprendió ${review.skillName}` : `le enseñó ${review.skillName}`} ·{" "}
                   {reviewDate.format(new Date(review.createdAt))}
                 </p>
+                {review.reviewerId !== user.id ? (
+                  <ReportButton reportedId={review.reviewerId} reportedName={review.reviewerName} context="review" contextId={review.id} variant="link" />
+                ) : null}
               </li>
             ))}
           </ul>
@@ -221,12 +235,27 @@ async function MemberView({
         )}
       </section>
 
-      {!isMe && credits ? (
+      {!isMe && !blocked && credits ? (
         <section aria-labelledby="regalar" className={section}>
           <h2 id="regalar" className="mb-3 font-semibold">
             Regalar créditos
           </h2>
           <DonateForm toUserId={member.id} name={displayNameOrFallback(member.displayName)} availableMinutes={credits.summary.available} />
+        </section>
+      ) : null}
+
+      {!isMe ? (
+        <section aria-labelledby="seguridad" className={section}>
+          <h2 id="seguridad" className="font-semibold">
+            ¿Algo no está bien?
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            Si {name} te incomodó o no respeta las reglas, reportalo. También podés bloquearlo: no le avisamos.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <ReportButton reportedId={member.id} reportedName={name} context="profile" />
+            {!blocked ? <BlockButton userId={member.id} name={name} /> : null}
+          </div>
         </section>
       ) : null}
     </div>

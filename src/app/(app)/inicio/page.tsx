@@ -9,8 +9,11 @@ import { getCurrentUser } from "@/server/auth";
 import { requestTime } from "@/server/clock";
 import { listMyAvailability } from "@/server/availability";
 import { getMyCredits } from "@/server/credits";
+import { listBlocked } from "@/server/moderation";
 import { listMySessions } from "@/server/sessions";
 import { listCategories, listMySkills } from "@/server/skills";
+
+import { UnblockButton } from "../_components/block-controls";
 
 import { AvailabilitySection } from "./_components/availability-section";
 import { CreditsSection } from "./_components/credits-section";
@@ -44,12 +47,13 @@ async function Home() {
       needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
     ),
   );
-  const [skills, categories, credits, slots, sessions] = await Promise.all([
+  const [skills, categories, credits, slots, sessions, blocked] = await Promise.all([
     listMySkills(user.id),
     listCategories(),
     getMyCredits(user.id),
     listMyAvailability(user.id),
     listMySessions(user.id),
+    listBlocked(),
   ]);
   const pendingSessions = countPending(sessions, await requestTime());
   const firstName = user.displayName.split(" ")[0];
@@ -144,6 +148,23 @@ async function Home() {
         </p>
         <AvailabilitySection slots={slots} />
       </section>
+
+      {blocked.length > 0 ? (
+        <section aria-labelledby="bloqueadas" className={section}>
+          <h2 id="bloqueadas" className="font-semibold">
+            Personas bloqueadas
+          </h2>
+          <p className="mt-1 mb-4 text-sm text-muted">No se ven en la búsqueda y no pueden escribirse ni pedirse clases.</p>
+          <ul className="divide-y divide-border">
+            {blocked.map((person) => (
+              <li key={person.userId} className="flex items-center justify-between gap-3 py-2">
+                <span>{person.name}</span>
+                <UnblockButton userId={person.userId} name={person.name} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
