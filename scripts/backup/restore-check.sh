@@ -9,25 +9,37 @@ set -euo pipefail
 dir="${1:?Falta la carpeta del backup}"
 local_url="${LOCAL_DB_URL:-postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 
 sql() { psql "$local_url" -v ON_ERROR_STOP=1 -X -q "$@"; }
 
-tables=$(cut -f1 "$dir/row-counts.tsv" | paste -sd, -)
-if [ -z "$tables" ]; then
+# 1. Ajustar el volcado a las columnas de la base local. Auth y Storage pueden ser
+#    de otra versión (se avisa); en los esquemas de la app no se tolera diferencia.
+schemas=$(cut -f1 "$dir/row-counts.tsv" | sed -E 's/^"([^"]+)".*/\1/' | sort -u | sed "s/.*/'&'/" | paste -sd, -)
+if [ -z "$schemas" ]; then
   echo "::error::El volcado no tiene tablas con datos."
   exit 1
 fi
+sql -At -c "
+  select coalesce(json_object_agg(t, cols), '{}') from (
+    select table_schema || '.' || table_name as t, json_agg(column_name order by ordinal_position) as cols
+    from information_schema.columns where table_schema in ($schemas) group by 1
+  ) x" > "$work/columns.json"
+failed=0
+python3 "$(dirname "$0")/adapt-data.py" "$dir/data.sql" "$work/columns.json" "$work/data.sql" "$work/loaded.txt" || failed=1
 
-# 1. Vaciar las tablas del volcado (las migraciones cargan datos iniciales).
+# 2. Vaciar las tablas que se van a cargar (las migraciones cargan datos iniciales).
+tables=$(paste -sd, "$work/loaded.txt")
 sql -c "truncate $tables cascade"
 
-# 2. Cargar los datos como en una restauración real: sin disparar triggers.
-sql --single-transaction -c "set session_replication_role = replica" -f "$dir/data.sql"
+# 3. Cargar los datos como en una restauración real: sin disparar triggers.
+sql --single-transaction -c "set session_replication_role = replica" -f "$work/data.sql"
 
-# 3. Filas por tabla: tienen que coincidir con el volcado.
-failed=0
+# 4. Filas por tabla: tienen que coincidir con el volcado.
 checked=0
 while IFS=$'\t' read -r table expected; do
+  grep -qxF "$table" "$work/loaded.txt" || continue
   actual=$(sql -At -c "select count(*) from $table")
   checked=$((checked + 1))
   if [ "$actual" != "$expected" ]; then
@@ -36,7 +48,7 @@ while IFS=$'\t' read -r table expected; do
   fi
 done < "$dir/row-counts.tsv"
 
-# 4. Invariantes de CampusTime.
+# 5. Invariantes de CampusTime.
 ledger=$(sql -At -c "select coalesce(sum(balance_minutes), 0) from public.credit_accounts")
 held=$(sql -At -c "
   select count(*) from public.credit_accounts a
@@ -55,8 +67,8 @@ count() { sql -At -c "select count(*) from $1"; }
   echo
   echo "| Verificación | Resultado |"
   echo "|---|---|"
-  echo "| Tablas comparadas | $checked |"
-  echo "| Filas restauradas | $(awk -F '\t' '{ t += $2 } END { print t + 0 }' "$dir/row-counts.tsv") |"
+  echo "| Tablas comparadas | $checked de $(wc -l < "$dir/row-counts.tsv") |"
+  echo "| Filas en el volcado | $(awk -F '\t' '{ t += $2 } END { print t + 0 }' "$dir/row-counts.tsv") |"
   echo "| Usuarios · perfiles | $(count auth.users) · $(count public.profiles) |"
   echo "| Sesiones · mensajes · reseñas | $(count public.sessions) · $(count public.messages) · $(count public.reviews) |"
   echo "| Suma de saldos | $ledger |"
