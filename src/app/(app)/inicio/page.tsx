@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -108,7 +109,11 @@ async function Home() {
           Tus habilidades
         </h2>
         <p className="mt-1 mb-5 text-sm text-muted">
-          Con esto te sugerimos con quién hacer match cuando abramos los intercambios.
+          Con esto te sugerimos personas en{" "}
+          <Link href="/buscar" className="font-medium text-primary underline-offset-4 hover:underline">
+            Buscar
+          </Link>
+          .
         </p>
         <SkillsSection skills={skills} categories={categories} />
       </section>

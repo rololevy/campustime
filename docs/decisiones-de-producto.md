@@ -48,3 +48,18 @@ Viven en la tabla `private.settings` y se pueden ajustar con una migración, sin
 | `monthly_donation_limit_minutes` | 300 | Tope de donaciones por persona cada 30 días. |
 
 Invariantes que verifican los tests: la suma de todos los saldos es cero (la cuenta `system` queda negativa por lo emitido), y lo reservado por cada persona es igual a la suma de sus sesiones abiertas como aprendiz. Si se borra una cuenta, su saldo pasa al fondo solidario.
+
+## 4. Búsqueda y sugerencias (2026-11-30)
+
+`find_teachers` muestra solo personas acreditadas (las suspendidas quedan afuera) y nunca devuelve emails. Sin habilidad elegida, sugiere personas para todo lo marcado en "Quiero aprender". Cada resultado muestra los motivos de la sugerencia. Los pesos están en `private.settings`:
+
+| Parámetro | Valor inicial | Motivo que se muestra |
+|---|---|---|
+| `match_weight_skill` | 4 por habilidad | Enseña algo que buscás (requisito) |
+| `match_weight_same_campus` | 3 | "Misma sede que vos" |
+| `match_weight_same_institution` | 2 | "Misma universidad que vos" (si no es la misma sede) |
+| `match_weight_reciprocal` | 3 | "Quiere aprender X, que vos enseñás" |
+| `match_weight_availability` | 2 | "Tiene horarios cargados" (sin horarios no se le puede pedir clase) |
+| `match_max_experience_points` | 3 | "Dio N clases" (1 punto por clase, con tope) |
+
+Las clases son virtuales, así que la sede suma puntos pero no filtra resultados. Falta excluir a las personas bloqueadas, que llega con la Fase 3. Las reseñas se sumarán al puntaje cuando existan.
