@@ -4,9 +4,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { listCampuses } from "@/server/accreditation";
+import { countPending } from "@/lib/sessions";
 import { getCurrentUser } from "@/server/auth";
+import { requestTime } from "@/server/clock";
 import { listMyAvailability } from "@/server/availability";
 import { getMyCredits } from "@/server/credits";
+import { listMySessions } from "@/server/sessions";
 import { listCategories, listMySkills } from "@/server/skills";
 
 import { AvailabilitySection } from "./_components/availability-section";
@@ -41,12 +44,14 @@ async function Home() {
       needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
     ),
   );
-  const [skills, categories, credits, slots] = await Promise.all([
+  const [skills, categories, credits, slots, sessions] = await Promise.all([
     listMySkills(user.id),
     listCategories(),
     getMyCredits(user.id),
     listMyAvailability(user.id),
+    listMySessions(user.id),
   ]);
+  const pendingSessions = countPending(sessions, await requestTime());
   const firstName = user.displayName.split(" ")[0];
 
   return (
@@ -55,6 +60,18 @@ async function Home() {
         <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `¡Hola, ${firstName}!` : "¡Hola!"}</h1>
         <p className="mt-2 text-muted">Entraste como {user.email}.</p>
       </div>
+
+      {pendingSessions > 0 ? (
+        <Link
+          href="/sesiones"
+          className="block rounded-2xl bg-primary-soft px-5 py-4 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {pendingSessions === 1
+            ? "Tenés 1 sesión que necesita tu respuesta"
+            : `Tenés ${pendingSessions} sesiones que necesitan tu respuesta`}{" "}
+          →
+        </Link>
+      ) : null}
 
       {credits ? (
         <section aria-labelledby="creditos" className={section}>

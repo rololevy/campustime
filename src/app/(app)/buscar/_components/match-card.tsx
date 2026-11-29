@@ -4,8 +4,10 @@ import { displayNameOrFallback, matchReasons, memberSubtitle, skillLabel, type T
 
 const TONE_ICON = { positive: "✓", neutral: "·", warning: "○" } as const;
 
-export function MatchCard({ match }: { match: TeacherMatch }) {
+/** `skillId`: la habilidad buscada, para preseleccionarla al pedir la clase. */
+export function MatchCard({ match, skillId }: { match: TeacherMatch; skillId?: string }) {
   const name = displayNameOrFallback(match.displayName);
+  const href = skillId ? `/personas/${match.userId}?habilidad=${skillId}` : `/personas/${match.userId}`;
   const subtitle = memberSubtitle(match);
   return (
     <li className="rounded-2xl border border-border p-5">
@@ -13,7 +15,7 @@ export function MatchCard({ match }: { match: TeacherMatch }) {
         <div>
           <h3 className="font-semibold">
             <Link
-              href={`/personas/${match.userId}`}
+              href={href}
               className="rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {name}
@@ -22,7 +24,7 @@ export function MatchCard({ match }: { match: TeacherMatch }) {
           {subtitle ? <p className="text-sm text-muted">{subtitle}</p> : null}
         </div>
         <Link
-          href={`/personas/${match.userId}`}
+          href={href}
           aria-label={`Ver el perfil de ${name}`}
           className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >

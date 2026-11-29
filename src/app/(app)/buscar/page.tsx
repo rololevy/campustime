@@ -81,7 +81,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/buscar">["s
           ) : null}
           <ul className="space-y-4">
             {result.matches.map((match) => (
-              <MatchCard key={match.userId} match={match} />
+              <MatchCard key={match.userId} match={match} skillId={searching ? (skillId ?? undefined) : undefined} />
             ))}
           </ul>
         </>

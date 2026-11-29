@@ -7,6 +7,7 @@ import { Suspense } from "react";
 const LINKS = [
   { href: "/inicio", label: "Inicio" },
   { href: "/buscar", label: "Buscar" },
+  { href: "/sesiones", label: "Sesiones" },
 ] as const;
 
 /** Navegación principal. La ruta actual se resalta cuando se conoce (en rutas dinámicas, después de cargar). */
@@ -32,7 +33,7 @@ function Links({ pathname }: { pathname: string | null }) {
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-surface aria-[current=page]:text-foreground"
+            className="rounded-full px-2.5 py-1.5 text-sm sm:px-3 font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-surface aria-[current=page]:text-foreground"
           >
             {link.label}
           </Link>
