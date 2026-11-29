@@ -1,0 +1,62 @@
+import "server-only";
+
+import { siteConfig } from "@/config/site";
+import { sendEmail } from "@/lib/email/send";
+import { disputeModerationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
+import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+import { SESSION_SELECT, toSessionItem } from "./sessions";
+
+/**
+ * Avisa por email a la otra persona de la sesión (y a moderación si es una
+ * disputa). Corre después de responder (`after`), así que nunca falla la acción:
+ * los errores solo se registran.
+ */
+export async function notifySession(sessionId: string, event: SessionEvent, actorId: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.from("sessions").select(SESSION_SELECT).eq("id", sessionId).single();
+    if (error || !data) throw new Error(error?.message ?? "sesión no encontrada");
+
+    // Vista desde quien hizo la acción: `otherId` es quien recibe el aviso.
+    const session = toSessionItem(data as unknown as Parameters<typeof toSessionItem>[0], actorId);
+    const raw = data as unknown as { teacher: { display_name: string } | null; learner: { display_name: string } | null };
+    const actor = (session.role === "teacher" ? raw.teacher : raw.learner)?.display_name.trim() || "Alguien de CampusTime";
+
+    const { data: recipient, error: userError } = await admin.auth.admin.getUserById(session.otherId);
+    const to = recipient?.user?.email;
+    if (userError || !to) throw new Error(userError?.message ?? "la otra persona no tiene email");
+
+    const when = formatSessionWhen(session.startsAt, session.durationMinutes);
+    await sendEmail(
+      sessionEmail(event, {
+        to,
+        actorName: actor,
+        skillName: session.skillName,
+        when,
+        duration: formatDuration(session.durationMinutes),
+        note: session.note,
+        meetingUrl: session.meetingUrl,
+        reason: session.disputeReason,
+      }),
+    );
+
+    if (event === "disputed") {
+      await sendEmail(
+        disputeModerationEmail({
+          to: siteConfig.contactEmail,
+          sessionId,
+          teacher: raw.teacher?.display_name ?? "?",
+          learner: raw.learner?.display_name ?? "?",
+          openedBy: actor,
+          skillName: session.skillName,
+          when,
+          reason: session.disputeReason ?? "",
+        }),
+      );
+    }
+  } catch (error) {
+    console.error(`[sesiones] aviso ${event} de ${sessionId}:`, (error as Error).message);
+  }
+}

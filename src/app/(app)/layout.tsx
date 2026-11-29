@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { siteConfig } from "@/config/site";
+
 import { signOut } from "../(auth)/ingresar/actions";
-import { Logo } from "../(public)/_components/logo";
+import { LogoMark } from "../(public)/_components/logo";
 
 import { NavLinks } from "./_components/nav-links";
 
@@ -10,10 +12,14 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/inicio" className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-            <Logo />
+          <Link href="/inicio" aria-label={`${siteConfig.name}: inicio`} className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+            <span className="flex items-center gap-2.5">
+              <LogoMark />
+              {/* En celular solo el ícono, para que entre la navegación. */}
+              <span className="hidden text-lg font-semibold tracking-tight sm:inline">{siteConfig.name}</span>
+            </span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <NavLinks />
             <form action={signOut}>
               <button type="submit" className="px-2 text-sm font-medium text-muted hover:text-foreground">

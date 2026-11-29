@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+
+import { escapeHtml, sessionEmail, type SessionEvent } from "./session-templates";
+
+const data = {
+  to: "caro@example.com",
+  actorName: "Ana <script>",
+  skillName: "Python",
+  when: "martes 1 de diciembre, 18:00 a 19:00",
+  duration: "1 hora",
+  note: "Quiero repasar <b>listas</b>\ny diccionarios",
+  meetingUrl: "https://meet.jit.si/CampusTime-abc",
+  reason: "No se conectó",
+};
+
+describe("sessionEmail", () => {
+  it("escapa el texto de las personas en el HTML", () => {
+    const email = sessionEmail("requested", data);
+    expect(email.subject).toBe("Ana <script> te pidió una clase de Python");
+    expect(email.html).not.toContain("<script>");
+    expect(email.html).toContain("Ana &lt;script&gt;");
+    expect(email.html).toContain("&lt;b&gt;listas&lt;/b&gt;<br>y diccionarios");
+    expect(email.text).toContain('Su mensaje: "Quiero repasar <b>listas</b>');
+  });
+
+  it("incluye el link de la videollamada al aceptar", () => {
+    const email = sessionEmail("accepted", { ...data, actorName: "Caro" });
+    expect(email.subject).toBe("Caro aceptó tu clase de Python");
+    expect(email.html).toContain('href="https://meet.jit.si/CampusTime-abc"');
+  });
+
+  it("arma un asunto de una sola línea para cada evento", () => {
+    const events: SessionEvent[] = ["requested", "accepted", "rejected", "cancelled", "teacher_confirmed", "disputed"];
+    for (const event of events) {
+      const email = sessionEmail(event, { ...data, actorName: "Ana\nBcc: x" });
+      expect(email.subject).not.toMatch(/\n/);
+      expect(email.text.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("escapeHtml cubre comillas", () => {
+    expect(escapeHtml(`"'&`)).toBe("&quot;&#39;&amp;");
+  });
+});

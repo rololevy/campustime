@@ -1,0 +1,118 @@
+import { siteConfig } from "@/config/site";
+
+import type { Email } from "./send";
+
+export type SessionEvent = "requested" | "accepted" | "rejected" | "cancelled" | "teacher_confirmed" | "disputed";
+
+export type SessionEmailData = {
+  to: string;
+  actorName: string;
+  skillName: string;
+  when: string;
+  duration: string;
+  note?: string | null;
+  meetingUrl?: string | null;
+  reason?: string | null;
+};
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
+}
+
+/** Sin saltos de línea ni espacios de más (para asuntos). */
+function oneLine(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+type Block = { text: string; html: string };
+
+const p = (text: string): Block => ({ text, html: `<p>${escapeHtml(text)}</p>` });
+const quote = (label: string, value: string): Block => ({
+  text: `${label}: "${value}"`,
+  html: `<p>${escapeHtml(label)}:</p><blockquote style="margin:0 0 16px;padding-left:12px;border-left:3px solid #ccc">${escapeHtml(value).replace(/\n/g, "<br>")}</blockquote>`,
+});
+const link = (label: string, url: string): Block => ({
+  text: `${label}: ${url}`,
+  html: `<p><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></p>`,
+});
+
+function build(to: string, subject: string, blocks: Block[]): Email {
+  return {
+    to,
+    subject: oneLine(subject),
+    text: blocks.map((b) => b.text).join("\n\n"),
+    html: blocks.map((b) => b.html).join("\n"),
+  };
+}
+
+/** Aviso por email a la otra persona de la sesión. */
+export function sessionEmail(event: SessionEvent, data: SessionEmailData): Email {
+  const actor = oneLine(data.actorName) || "Alguien";
+  const sessions = `${siteConfig.url}/sesiones`;
+  const when = p(`📅 ${data.when} (${data.duration}, hora de Argentina).`);
+
+  switch (event) {
+    case "requested":
+      return build(data.to, `${actor} te pidió una clase de ${data.skillName}`, [
+        p(`${actor} quiere que le enseñes ${data.skillName}.`),
+        when,
+        ...(data.note ? [quote("Su mensaje", data.note)] : []),
+        p("Si aceptás, vas a pegar el link de la videollamada (o generar uno de Jitsi). Si no respondés en 48 horas, el pedido vence."),
+        link("Responder el pedido", sessions),
+      ]);
+    case "accepted":
+      return build(data.to, `${actor} aceptó tu clase de ${data.skillName}`, [
+        p(`¡Listo! ${actor} te va a enseñar ${data.skillName}.`),
+        when,
+        ...(data.meetingUrl ? [link("Entrar a la videollamada", data.meetingUrl)] : []),
+        p("Cuando termine, confirmá en CampusTime que la clase se dio para que se acrediten los créditos."),
+        link("Ver tus sesiones", sessions),
+      ]);
+    case "rejected":
+      return build(data.to, `${actor} no puede darte la clase de ${data.skillName}`, [
+        p(`${actor} no puede darte la clase de ${data.skillName} del ${data.when}.`),
+        p("Los créditos que habías reservado ya volvieron a tu cuenta. Podés buscar a otra persona."),
+        link("Buscar quién te enseñe", `${siteConfig.url}/buscar`),
+      ]);
+    case "cancelled":
+      return build(data.to, `${actor} canceló la clase de ${data.skillName}`, [
+        p(`${actor} canceló la clase de ${data.skillName}.`),
+        when,
+        p("Si había créditos reservados, ya volvieron a la cuenta de quien iba a aprender."),
+        link("Ver tus sesiones", sessions),
+      ]);
+    case "teacher_confirmed":
+      return build(data.to, `Confirmá tu clase de ${data.skillName} con ${actor}`, [
+        p(`${actor} confirmó que te dio la clase de ${data.skillName} del ${data.when}.`),
+        p("Si salió bien, confirmalo vos también. Si hubo un problema, avisanos. Si no respondés en 72 horas, la damos por hecha y se acreditan los créditos."),
+        link("Confirmar o avisar un problema", sessions),
+      ]);
+    case "disputed":
+      return build(data.to, `${actor} avisó un problema con la clase de ${data.skillName}`, [
+        p(`${actor} avisó que hubo un problema con la clase de ${data.skillName} del ${data.when}.`),
+        ...(data.reason ? [quote("Lo que contó", data.reason)] : []),
+        p("Moderación lo va a revisar y les va a escribir. Mientras tanto, los créditos quedan reservados."),
+        link("Ver tus sesiones", sessions),
+      ]);
+  }
+}
+
+/** Aviso a moderación cuando se abre una disputa. */
+export function disputeModerationEmail(data: {
+  to: string;
+  sessionId: string;
+  teacher: string;
+  learner: string;
+  openedBy: string;
+  skillName: string;
+  when: string;
+  reason: string;
+}): Email {
+  return build(data.to, `[Moderación] Disputa en una clase de ${data.skillName}`, [
+    p(`Sesión: ${data.sessionId}`),
+    p(`Enseña: ${data.teacher} · Aprende: ${data.learner} · Abrió la disputa: ${data.openedBy}`),
+    p(`Cuándo: ${data.when}`),
+    quote("Motivo", data.reason),
+    p("Resolver con admin_resolve_dispute(session_id, pagar) desde el servidor."),
+  ]);
+}

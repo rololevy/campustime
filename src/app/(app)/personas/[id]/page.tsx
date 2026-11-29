@@ -7,7 +7,11 @@ import * as z from "zod";
 import { WEEKDAYS } from "@/lib/availability";
 import { displayNameOrFallback, memberSubtitle, skillLabel } from "@/lib/matching";
 import { getCurrentUser } from "@/server/auth";
+import { requestTime } from "@/server/clock";
+import { getMyCredits } from "@/server/credits";
 import { getMember } from "@/server/matching";
+
+import { RequestForm } from "./_components/request-form";
 
 export const metadata: Metadata = {
   title: "Perfil",
@@ -18,21 +22,27 @@ const section = "rounded-2xl border border-border p-6";
 const chip = "rounded-full border border-border bg-surface px-3 py-1 text-sm";
 const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
 
-export default function MemberPage({ params }: PageProps<"/personas/[id]">) {
+export default function MemberPage({ params, searchParams }: PageProps<"/personas/[id]">) {
   return (
     <Suspense fallback={<p className="text-muted">Cargando…</p>}>
-      <MemberView params={params} />
+      <MemberView params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function MemberView({ params }: { params: PageProps<"/personas/[id]">["params"] }) {
-  const { id } = await params;
+async function MemberView({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/personas/[id]">["params"];
+  searchParams: PageProps<"/personas/[id]">["searchParams"];
+}) {
+  const [{ id }, { habilidad }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
   if (!user) redirect(`/ingresar?next=/personas/${encodeURIComponent(id)}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const result = await getMember(id);
+  const [result, credits, now] = await Promise.all([getMember(id), getMyCredits(user.id), requestTime()]);
   if (!result.ok) {
     if (result.reason === "not_found") notFound();
     return (
@@ -123,10 +133,24 @@ async function MemberView({ params }: { params: PageProps<"/personas/[id]">["par
         ) : (
           <p className="mt-2 text-sm text-muted">Todavía no cargó horarios, así que por ahora no se le pueden pedir clases.</p>
         )}
-        {!isMe ? (
-          <p className="mt-4 text-sm text-muted">Muy pronto vas a poder pedirle una clase desde acá.</p>
-        ) : null}
       </section>
+
+      {!isMe && member.teaches.length > 0 && member.availability.length > 0 ? (
+        <section aria-labelledby="pedir" className={section}>
+          <h2 id="pedir" className="mb-4 font-semibold">
+            Pedile una clase
+          </h2>
+          <RequestForm
+            teacherId={member.id}
+            teacherName={displayNameOrFallback(member.displayName)}
+            skills={member.teaches.map(({ id: skillId, name }) => ({ id: skillId, name }))}
+            availability={member.availability}
+            nowMs={now.getTime()}
+            availableMinutes={credits ? credits.summary.available : null}
+            defaultSkillId={typeof habilidad === "string" ? habilidad : undefined}
+          />
+        </section>
+      ) : null}
 
       <section aria-labelledby="aprende" className={section}>
         <h2 id="aprende" className="font-semibold">
