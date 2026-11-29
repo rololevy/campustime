@@ -250,7 +250,7 @@ async function MemberView({
             ¿Algo no está bien?
           </h2>
           <p className="mt-1 mb-4 text-sm text-muted">
-            Si {name} te incomodó o no respeta las reglas, reportalo. También podés bloquearlo: no le avisamos.
+            Si {name} te incomodó o no respeta las reglas, podés hacer un reporte o bloquear. En ningún caso le avisamos.
           </p>
           <div className="flex flex-wrap gap-2">
             <ReportButton reportedId={member.id} reportedName={name} context="profile" />
