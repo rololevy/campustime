@@ -142,15 +142,7 @@ function SkillPicker({ direction, placeholder, categories }: { direction: SkillD
           <p className="w-full text-sm">
             Agregar <strong>{selected.name}</strong>
           </p>
-          {direction === "teach" ? (
-            <select name="level" defaultValue="intermedio" aria-label="Tu nivel" className={`${inputClass} w-auto`}>
-              {SKILL_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {LEVEL_LABELS[level]}
-                </option>
-              ))}
-            </select>
-          ) : null}
+          {direction === "teach" ? <LevelSelect /> : null}
           <button type="submit" disabled={adding} className={buttonClass}>
             Agregar
           </button>
@@ -191,6 +183,7 @@ function SkillPicker({ direction, placeholder, categories }: { direction: SkillD
                 </option>
               ))}
             </select>
+            {direction === "teach" ? <LevelSelect /> : null}
             <button type="submit" disabled={proposing} className={buttonClass}>
               Proponer
             </button>
@@ -202,5 +195,17 @@ function SkillPicker({ direction, placeholder, categories }: { direction: SkillD
 
       {error ? <p className="text-sm font-medium text-danger">{error}</p> : null}
     </div>
+  );
+}
+
+function LevelSelect() {
+  return (
+    <select name="level" defaultValue="intermedio" aria-label="Tu nivel" className={`${inputClass} w-auto`}>
+      {SKILL_LEVELS.map((level) => (
+        <option key={level} value={level}>
+          {LEVEL_LABELS[level]}
+        </option>
+      ))}
+    </select>
   );
 }

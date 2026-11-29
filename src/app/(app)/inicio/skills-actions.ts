@@ -37,13 +37,15 @@ export async function proposeSkill(_previous: ActionState, formData: FormData): 
 
   const parsed = newSkillSchema.safeParse({ name: formData.get("name"), categorySlug: formData.get("categorySlug") });
   const direction = addSkillSchema.shape.direction.safeParse(formData.get("direction"));
+  const level = addSkillSchema.shape.level.safeParse(formData.get("level") ?? "");
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
   if (!direction.success) return { status: "error", message: "Dirección inválida." };
+  if (!level.success) return { status: "error", message: "Nivel inválido." };
 
   const created = await createSkill(parsed.data.name, parsed.data.categorySlug);
   if (!created.ok) return { status: "error", message: created.message };
 
-  const result = await addMySkill(userId, created.id, direction.data);
+  const result = await addMySkill(userId, created.id, direction.data, direction.data === "teach" ? level.data : undefined);
   if (!result.ok) return { status: "error", message: result.message };
   refresh();
   return { status: "success" };
