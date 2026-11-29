@@ -8,8 +8,9 @@ import { UNREAD_CHANGED_EVENT } from "@/lib/chat";
 
 import { unreadCountAction } from "../mensajes/actions";
 
+// En celular, "Inicio" se oculta: el logo ya lleva al inicio y así entra el resto del menú.
 const LINKS = [
-  { href: "/inicio", label: "Inicio" },
+  { href: "/inicio", label: "Inicio", hideOnMobile: true },
   { href: "/buscar", label: "Buscar" },
   { href: "/sesiones", label: "Sesiones" },
   { href: "/mensajes", label: "Mensajes" },
@@ -68,7 +69,7 @@ function Links({ pathname, unread }: { pathname: string | null; unread: number }
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className="relative rounded-full px-2 py-1.5 text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-surface aria-[current=page]:text-foreground sm:px-3"
+            className={`${"hideOnMobile" in link ? "max-sm:hidden " : ""}relative rounded-full px-1.5 py-1.5 text-sm font-medium text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-surface aria-[current=page]:text-foreground sm:px-3`}
           >
             {link.label}
             {badge > 0 ? (

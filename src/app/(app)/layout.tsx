@@ -10,7 +10,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <Link href="/inicio" aria-label={`${siteConfig.name}: inicio`} className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
             <span className="flex items-center gap-2.5">
               <LogoMark />
