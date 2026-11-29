@@ -111,4 +111,16 @@ select public.grant_staff_role('<id de la persona>', null);     -- quitar
   - se cancelan sus clases futuras pendientes y se devuelven las reservas;
   - le llega un mail.
 - **Al resolver una disputa** se les avisa a las dos personas. Al aprobar un dominio se les avisa a quienes lo pidieron.
-- **Pendiente para el próximo PR:** pedir verificación en dos pasos (MFA) a todo el equipo.
+- **Verificación en dos pasos (MFA) obligatoria** para todo el equipo:
+  - `private.require_staff` exige que la sesión tenga el segundo paso verificado (`aal2`); si no, las funciones `admin_*` devuelven `mfa_required`;
+  - en la app, `/admin` manda a `/admin/seguridad`: la primera vez se escanea un QR con una app autenticadora y después se ingresa el código de 6 dígitos una vez por sesión.
+
+### Si alguien del equipo pierde el celular
+
+En Supabase Studio, ir a Authentication → Users → la persona → borrar su factor de MFA. Otra opción, desde el SQL Editor:
+
+```sql
+delete from auth.mfa_factors where user_id = '<id de la persona>';
+```
+
+La próxima vez que entre a `/admin` va a configurar la app de nuevo.
