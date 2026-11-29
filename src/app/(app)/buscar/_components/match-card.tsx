@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { displayNameOrFallback, matchReasons, memberSubtitle, skillLabel, type TeacherMatch } from "@/lib/matching";
+import { ratingSummary } from "@/lib/reviews";
 
 const TONE_ICON = { positive: "✓", neutral: "·", warning: "○" } as const;
 
@@ -22,6 +23,9 @@ export function MatchCard({ match, skillId }: { match: TeacherMatch; skillId?: s
             </Link>
           </h3>
           {subtitle ? <p className="text-sm text-muted">{subtitle}</p> : null}
+          {ratingSummary(match.rating, match.reviews) ? (
+            <p className="text-sm font-medium">{ratingSummary(match.rating, match.reviews)}</p>
+          ) : null}
         </div>
         <Link
           href={href}

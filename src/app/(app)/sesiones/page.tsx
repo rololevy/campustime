@@ -3,10 +3,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { canStillReview } from "@/lib/reviews";
 import { sessionStage, STAGE_GROUP, type Group } from "@/lib/sessions";
 import { getCurrentUser } from "@/server/auth";
 import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
+import { myRatingsBySession } from "@/server/reviews";
 import { listMySessions } from "@/server/sessions";
 
 import { SessionCard } from "./_components/session-card";
@@ -16,14 +18,18 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const GROUPS: { group: Group; title: string }[] = [
+type PageGroup = Group | "rate";
+
+const GROUPS: { group: PageGroup; title: string }[] = [
   { group: "action", title: "Necesitan tu respuesta" },
+  { group: "rate", title: "Para calificar" },
   { group: "upcoming", title: "Próximas" },
   { group: "review", title: "En revisión" },
   { group: "past", title: "Historial" },
 ];
 
 const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
+const PAST_SHOWN = 10;
 
 export default function SessionsPage({ searchParams }: PageProps<"/sesiones">) {
   return (
@@ -43,18 +49,24 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/sesiones">
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar?next=/sesiones");
 
-  const [sessions, { pedida }, now, chats] = await Promise.all([
+  const [sessions, { pedida }, now, chats, ratings] = await Promise.all([
     listMySessions(user.id),
     searchParams,
     requestTime(),
     conversationsByPerson(),
+    myRatingsBySession(),
   ]);
-  const items = sessions.map((session) => ({ session, stage: sessionStage(session, now) }));
+  const items = sessions.map((session) => {
+    const stage = sessionStage(session, now);
+    const canRate = session.status === "completed" && !ratings.has(session.id) && canStillReview(session.completedAt, now);
+    return { session, stage, canRate, group: (canRate ? "rate" : STAGE_GROUP[stage]) as PageGroup };
+  });
+  const pastCount = items.filter((item) => item.group === "past").length;
 
-  const byGroup = (group: Group) => {
-    const list = items.filter((item) => STAGE_GROUP[item.stage] === group);
+  const byGroup = (group: PageGroup) => {
+    const list = items.filter((item) => item.group === group);
     // Lo pendiente y lo próximo, del más cercano al más lejano; el historial, del más reciente.
-    return group === "past" ? list.slice(0, 30) : list.toSorted((a, b) => a.session.startsAt.localeCompare(b.session.startsAt));
+    return group === "past" ? list.slice(0, PAST_SHOWN) : list.toSorted((a, b) => a.session.startsAt.localeCompare(b.session.startsAt));
   };
 
   return (
@@ -84,13 +96,25 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/sesiones">
           return (
             <section key={group} aria-labelledby={`grupo-${group}`} className="space-y-4">
               <h2 id={`grupo-${group}`} className="text-xl font-semibold">
-                {title} <span className="text-base font-normal text-muted">({list.length})</span>
+                {title} <span className="text-base font-normal text-muted">({group === "past" ? pastCount : list.length})</span>
               </h2>
               <ul className="space-y-4">
-                {list.map(({ session, stage }) => (
-                  <SessionCard key={session.id} session={session} stage={stage} conversationId={chats.get(session.otherId)} />
+                {list.map(({ session, stage, canRate }) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    stage={stage}
+                    conversationId={chats.get(session.otherId)}
+                    myRating={ratings.get(session.id)}
+                    canRate={canRate}
+                  />
                 ))}
               </ul>
+              {group === "past" ? (
+                <Link href="/historial" className={`inline-block text-sm ${linkClass}`}>
+                  Ver el historial completo →
+                </Link>
+              ) : null}
             </section>
           );
         })

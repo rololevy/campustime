@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatCredits, movementLabel } from "@/lib/credits";
 import type { CreditSummary, Movement } from "@/server/credits";
 
@@ -39,6 +41,9 @@ export function CreditsSection({ summary, movements }: { summary: CreditSummary;
               </li>
             ))}
           </ul>
+          <Link href="/historial?ver=movimientos" className="block border-t border-border px-4 py-2.5 text-sm font-medium text-primary hover:underline">
+            Ver todos los movimientos →
+          </Link>
         </details>
       ) : null}
     </div>

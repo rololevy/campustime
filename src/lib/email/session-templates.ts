@@ -2,7 +2,7 @@ import { siteConfig } from "@/config/site";
 
 import type { Email } from "./send";
 
-export type SessionEvent = "requested" | "accepted" | "rejected" | "cancelled" | "teacher_confirmed" | "disputed";
+export type SessionEvent = "requested" | "accepted" | "rejected" | "cancelled" | "teacher_confirmed" | "disputed" | "reviewed";
 
 export type SessionEmailData = {
   to: string;
@@ -87,6 +87,12 @@ export function sessionEmail(event: SessionEvent, data: SessionEmailData): Email
         p("Si salió bien, confirmalo vos también. Si hubo un problema, avisanos. Si no respondés en 72 horas, la damos por hecha y se acreditan los créditos."),
         link("Confirmar o avisar un problema", sessions),
       ]);
+    case "reviewed":
+      return build(data.to, `${actor} calificó la clase de ${data.skillName}`, [
+        p(`${actor} ya calificó la clase de ${data.skillName} del ${data.when}.`),
+        p("Las reseñas son a ciegas: vas a ver la suya cuando califiques vos, o cuando pasen 7 días desde la clase."),
+        link("Calificar la clase", sessions),
+      ]);
     case "disputed":
       return build(data.to, `${actor} avisó un problema con la clase de ${data.skillName}`, [
         p(`${actor} avisó que hubo un problema con la clase de ${data.skillName} del ${data.when}.`),
@@ -114,5 +120,16 @@ export function disputeModerationEmail(data: {
     p(`Cuándo: ${data.when}`),
     quote("Motivo", data.reason),
     p("Resolver con admin_resolve_dispute(session_id, pagar) desde el servidor."),
+  ]);
+}
+
+/** Aviso a quien recibe un regalo de créditos. */
+export function donationEmail(data: { to: string; actorName: string; credits: string; memo?: string | null }): Email {
+  const actor = oneLine(data.actorName) || "Alguien";
+  return build(data.to, `${actor} te regaló ${data.credits}`, [
+    p(`${actor} te regaló ${data.credits} en ${siteConfig.name}.`),
+    ...(data.memo ? [quote("Su mensaje", data.memo)] : []),
+    p("Ya están en tu cuenta: usalos para aprender lo que quieras."),
+    link("Buscar quién te enseñe", `${siteConfig.url}/buscar`),
   ]);
 }

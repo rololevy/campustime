@@ -13,6 +13,8 @@ export type TeacherMatch = {
   sameInstitution: boolean;
   hasAvailability: boolean;
   sessionsGiven: number;
+  rating: number | null;
+  reviews: number;
   score: number;
 };
 

@@ -2,7 +2,8 @@ import "server-only";
 
 import { siteConfig } from "@/config/site";
 import { sendEmail } from "@/lib/email/send";
-import { disputeModerationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
+import { formatCredits } from "@/lib/credits";
+import { disputeModerationEmail, donationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -58,5 +59,23 @@ export async function notifySession(sessionId: string, event: SessionEvent, acto
     }
   } catch (error) {
     console.error(`[sesiones] aviso ${event} de ${sessionId}:`, (error as Error).message);
+  }
+}
+
+/** Avisa por email a quien recibió un regalo de créditos. */
+export async function notifyDonation(fromId: string, toId: string, minutes: number, memo: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const [{ data: from }, { data: recipient, error }] = await Promise.all([
+      admin.from("profiles").select("display_name").eq("id", fromId).maybeSingle<{ display_name: string }>(),
+      admin.auth.admin.getUserById(toId),
+    ]);
+    const to = recipient?.user?.email;
+    if (error || !to) throw new Error(error?.message ?? "la persona no tiene email");
+    await sendEmail(
+      donationEmail({ to, actorName: from?.display_name.trim() || "Alguien de CampusTime", credits: formatCredits(minutes), memo: memo || null }),
+    );
+  } catch (error) {
+    console.error(`[créditos] aviso de regalo a ${toId}:`, (error as Error).message);
   }
 }

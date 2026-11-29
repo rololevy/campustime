@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { escapeHtml, sessionEmail, type SessionEvent } from "./session-templates";
+import { donationEmail, escapeHtml, sessionEmail, type SessionEvent } from "./session-templates";
 
 const data = {
   to: "caro@example.com",
@@ -30,7 +30,7 @@ describe("sessionEmail", () => {
   });
 
   it("arma un asunto de una sola línea para cada evento", () => {
-    const events: SessionEvent[] = ["requested", "accepted", "rejected", "cancelled", "teacher_confirmed", "disputed"];
+    const events: SessionEvent[] = ["requested", "accepted", "rejected", "cancelled", "teacher_confirmed", "disputed", "reviewed"];
     for (const event of events) {
       const email = sessionEmail(event, { ...data, actorName: "Ana\nBcc: x" });
       expect(email.subject).not.toMatch(/\n/);
@@ -40,5 +40,13 @@ describe("sessionEmail", () => {
 
   it("escapeHtml cubre comillas", () => {
     expect(escapeHtml(`"'&`)).toBe("&quot;&#39;&amp;");
+  });
+});
+
+describe("donationEmail", () => {
+  it("avisa el regalo y escapa el mensaje", () => {
+    const email = donationEmail({ to: "lu@example.com", actorName: "Teo", credits: "1 crédito", memo: "Por <la> ayuda" });
+    expect(email.subject).toBe("Teo te regaló 1 crédito");
+    expect(email.html).toContain("Por &lt;la&gt; ayuda");
   });
 });
