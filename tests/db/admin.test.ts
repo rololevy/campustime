@@ -14,11 +14,12 @@ afterAll(async () => {
 
 const unique = () => crypto.randomUUID().slice(0, 8);
 
-async function as(tx: TestDb, userId: string | null) {
+/** Sesión de la persona. Por defecto con el segundo paso verificado (aal2), como el equipo en el panel. */
+async function as(tx: TestDb, userId: string | null, aal: "aal1" | "aal2" = "aal2") {
   await tx.exec("reset role");
   if (!userId) return;
   await tx.exec("set local role authenticated");
-  await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: "authenticated" })]);
+  await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: "authenticated", aal })]);
 }
 
 async function failure(tx: TestDb, run: () => Promise<unknown>): Promise<string> {
@@ -103,6 +104,31 @@ describe("panel de administración", () => {
       await as(tx, null);
       await tx.query("update public.profiles set suspended_at = now() where id = $1", [mod]);
       expect(await failure(tx, () => call(tx, mod, "select public.admin_overview()"))).toContain("forbidden");
+    });
+  });
+
+  it("exige la verificación en dos pasos (aal2) para todo el panel", async () => {
+    await inRollback(db, async (tx) => {
+      const mod = await person(tx, "Mode", "moderator");
+      const adm = await person(tx, "Admi", "admin");
+      // Sin el segundo paso: el rol se puede consultar (para guiar a configurarlo), pero nada más.
+      await as(tx, mod, "aal1");
+      expect((await tx.query("select public.my_staff_role() as r")).rows).toEqual([{ r: "moderator" }]);
+      for (const [who, sql] of [
+        [mod, "select public.admin_overview()"],
+        [mod, "select * from public.admin_list_reports()"],
+        [mod, "select * from public.admin_list_audit()"],
+        [adm, "select * from public.admin_list_domain_requests()"],
+      ] as const) {
+        expect(
+          await failure(tx, async () => {
+            await as(tx, who, "aal1");
+            await tx.query(sql);
+          }),
+        ).toContain("mfa_required");
+      }
+      // Con el segundo paso, funciona.
+      await call(tx, mod, "select public.admin_overview()");
     });
   });
 

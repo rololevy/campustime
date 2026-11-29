@@ -7,6 +7,7 @@ import type { ReportContext, ReportReason } from "@/lib/moderation";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 import { getCurrentUser } from "./auth";
+import { getSessionAal } from "./mfa";
 
 /** Rol del equipo de quien está logueado, o null. */
 export async function getMyStaffRole(): Promise<StaffRole | null> {
@@ -17,15 +18,22 @@ export async function getMyStaffRole(): Promise<StaffRole | null> {
 }
 
 /**
- * Para las páginas de /admin: sin sesión, al login; sin rol (o sin el rol
- * pedido), 404 para no revelar que el panel existe.
+ * Rol del equipo sin exigir el segundo paso (para la página de seguridad):
+ * sin sesión, al login; sin rol, 404 para no revelar que el panel existe.
  */
-export async function requireStaff(path: string, adminOnly = false): Promise<{ userId: string; role: StaffRole }> {
+export async function requireStaffRole(path: string, adminOnly = false): Promise<{ userId: string; role: StaffRole }> {
   const user = await getCurrentUser();
   if (!user) redirect(`/ingresar?next=${encodeURIComponent(path)}`);
   const role = await getMyStaffRole();
   if (!role || (adminOnly && role !== "admin")) notFound();
   return { userId: user.id, role };
+}
+
+/** Para las páginas de /admin: rol del equipo y segundo paso verificado (aal2) en esta sesión. */
+export async function requireStaff(path: string, adminOnly = false): Promise<{ userId: string; role: StaffRole }> {
+  const staff = await requireStaffRole(path, adminOnly);
+  if ((await getSessionAal()) !== "aal2") redirect(`/admin/seguridad?next=${encodeURIComponent(path)}`);
+  return staff;
 }
 
 type Result<T = undefined> = { ok: true; value: T } | { ok: false; message: string };

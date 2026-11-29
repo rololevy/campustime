@@ -53,6 +53,7 @@ export const domainDecisionSchema = z.discriminatedUnion("decision", [
 ]);
 
 const ERRORS: Record<string, string> = {
+  mfa_required: "Tenés que verificar tu código de la app autenticadora otra vez.",
   forbidden: "No tenés permiso para hacer esto.",
   invalid_state: "Esto ya se resolvió mientras tanto. Recargá la página.",
   invalid_target: "No se puede aplicar a esta cuenta.",
@@ -63,4 +64,10 @@ const ERRORS: Record<string, string> = {
 export function adminErrorMessage(dbMessage: string | undefined): string {
   const code = Object.keys(ERRORS).find((key) => dbMessage?.includes(key));
   return code ? ERRORS[code] : "No se pudo completar la acción. Probá de nuevo.";
+}
+
+/** Destino seguro después de verificar el segundo paso: solo rutas del panel. */
+export function safeAdminNext(next: unknown): string {
+  if (typeof next !== "string" || !/^\/admin(\/[a-z-]*)?$/.test(next)) return "/admin";
+  return next === "/admin/seguridad" ? "/admin" : next;
 }

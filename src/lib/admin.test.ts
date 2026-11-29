@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { actionLabel, adminErrorMessage, domainDecisionSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "./admin";
+import { actionLabel, adminErrorMessage, domainDecisionSchema, resolveReportSchema, safeAdminNext, settleDisputeSchema, suspensionSchema } from "./admin";
 
 const id = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
@@ -28,5 +28,17 @@ describe("validaciones del panel", () => {
     expect(actionLabel("algo_nuevo")).toBe("algo_nuevo");
     expect(adminErrorMessage("forbidden")).toBe("No tenés permiso para hacer esto.");
     expect(adminErrorMessage("x")).toBe("No se pudo completar la acción. Probá de nuevo.");
+  });
+});
+
+describe("safeAdminNext", () => {
+  it("solo vuelve a rutas del panel", () => {
+    expect(safeAdminNext("/admin/reportes")).toBe("/admin/reportes");
+    expect(safeAdminNext("/admin")).toBe("/admin");
+    expect(safeAdminNext("/admin/seguridad")).toBe("/admin");
+    expect(safeAdminNext("https://evil.example")).toBe("/admin");
+    expect(safeAdminNext("//evil.example")).toBe("/admin");
+    expect(safeAdminNext("/admin/../inicio")).toBe("/admin");
+    expect(safeAdminNext(undefined)).toBe("/admin");
   });
 });
