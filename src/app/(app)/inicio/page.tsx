@@ -4,8 +4,12 @@ import { Suspense } from "react";
 
 import { listCampuses } from "@/server/accreditation";
 import { getCurrentUser } from "@/server/auth";
+import { listMyAvailability } from "@/server/availability";
+import { getMyCredits } from "@/server/credits";
 import { listCategories, listMySkills } from "@/server/skills";
 
+import { AvailabilitySection } from "./_components/availability-section";
+import { CreditsSection } from "./_components/credits-section";
 import { AccreditationForm, CampusPicker, DomainRequestForm, ProfileForm } from "./_components/forms";
 import { SkillsSection } from "./_components/skills-section";
 
@@ -36,7 +40,12 @@ async function Home() {
       needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
     ),
   );
-  const [skills, categories] = await Promise.all([listMySkills(user.id), listCategories()]);
+  const [skills, categories, credits, slots] = await Promise.all([
+    listMySkills(user.id),
+    listCategories(),
+    getMyCredits(user.id),
+    listMyAvailability(user.id),
+  ]);
   const firstName = user.displayName.split(" ")[0];
 
   return (
@@ -45,6 +54,15 @@ async function Home() {
         <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `¡Hola, ${firstName}!` : "¡Hola!"}</h1>
         <p className="mt-2 text-muted">Entraste como {user.email}.</p>
       </div>
+
+      {credits ? (
+        <section aria-labelledby="creditos" className={section}>
+          <h2 id="creditos" className="mb-3 font-semibold">
+            Tus créditos
+          </h2>
+          <CreditsSection summary={credits.summary} movements={credits.movements} />
+        </section>
+      ) : null}
 
       <section aria-labelledby="perfil" className={section}>
         <h2 id="perfil" className="mb-4 font-semibold">
@@ -77,7 +95,8 @@ async function Home() {
         {active.length === 0 && pending.length === 0 ? (
           <div className="mt-3 space-y-4">
             <p className="text-muted">
-              Para participar, confirmá que sos parte de una universidad con tu email institucional.
+              Para participar, confirmá que sos parte de una universidad con tu email institucional. Al acreditarte
+              recibís 2 créditos de bienvenida para tus primeras clases.
             </p>
             <AccreditationForm />
           </div>
@@ -92,6 +111,16 @@ async function Home() {
           Con esto te sugerimos con quién hacer match cuando abramos los intercambios.
         </p>
         <SkillsSection skills={skills} categories={categories} />
+      </section>
+
+      <section aria-labelledby="disponibilidad" className={section}>
+        <h2 id="disponibilidad" className="font-semibold">
+          Cuándo podés enseñar
+        </h2>
+        <p className="mt-1 mb-5 text-sm text-muted">
+          Las sesiones son virtuales. Te van a poder pedir clases solo dentro de estas franjas, en hora de Argentina.
+        </p>
+        <AvailabilitySection slots={slots} />
       </section>
     </div>
   );
