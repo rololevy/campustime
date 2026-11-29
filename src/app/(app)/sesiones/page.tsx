@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { canStillReview } from "@/lib/reviews";
 import { sessionStage, STAGE_GROUP, type Group } from "@/lib/sessions";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 import { myRatingsBySession } from "@/server/reviews";
@@ -46,8 +45,7 @@ export default function SessionsPage({ searchParams }: PageProps<"/sesiones">) {
 }
 
 async function Sessions({ searchParams }: { searchParams: PageProps<"/sesiones">["searchParams"] }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/ingresar?next=/sesiones");
+  const user = await requireMember("/sesiones");
 
   const [sessions, { pedida }, now, chats, ratings] = await Promise.all([
     listMySessions(user.id),

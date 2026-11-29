@@ -186,3 +186,12 @@ export function domainApprovedEmail(data: { to: string; domain: string }): Email
     link("Entrar a CampusTime", `${siteConfig.url}/inicio`),
   ]);
 }
+
+/** Confirmación de que se borró la cuenta. */
+export function accountDeletedEmail(to: string): Email {
+  return build(to, `Borramos tu cuenta de ${siteConfig.name}`, [
+    p(`Tal como pediste, borramos tu cuenta de ${siteConfig.name} y tus datos personales.`),
+    p("Si tenías clases pendientes, se cancelaron y los créditos reservados volvieron a cada persona. Tu saldo pasó al fondo solidario de la comunidad."),
+    p(`Si no fuiste vos, escribinos enseguida a ${siteConfig.contactEmail}. Gracias por haber sido parte.`),
+  ]);
+}

@@ -13,6 +13,7 @@ const LINKS = [
   { href: "/buscar", label: "Buscar" },
   { href: "/sesiones", label: "Sesiones" },
   { href: "/mensajes", label: "Mensajes" },
+  { href: "/cuenta", label: "Cuenta" },
 ] as const;
 
 const POLL_MS = 60_000;

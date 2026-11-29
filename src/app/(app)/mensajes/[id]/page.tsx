@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import * as z from "zod";
 
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { getConversation } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 
@@ -31,8 +31,7 @@ export default function ConversationPage({ params }: PageProps<"/mensajes/[id]">
 
 async function ConversationView({ params }: { params: PageProps<"/mensajes/[id]">["params"] }) {
   const { id } = await params;
-  const user = await getCurrentUser();
-  if (!user) redirect(`/ingresar?next=/mensajes/${encodeURIComponent(id)}`);
+  const user = await requireMember(`/mensajes/${id}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
   const [conversation, now] = await Promise.all([getConversation(id, user.id), requestTime()]);

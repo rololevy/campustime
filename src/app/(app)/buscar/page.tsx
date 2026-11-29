@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import * as z from "zod";
 
-import { getCurrentUser } from "@/server/auth";
+import { requireMember } from "@/server/auth";
 import { findTeachers, getSkillName } from "@/server/matching";
 
 import { MatchCard } from "./_components/match-card";
@@ -33,8 +32,7 @@ export default function SearchPage({ searchParams }: PageProps<"/buscar">) {
 }
 
 async function Results({ searchParams }: { searchParams: PageProps<"/buscar">["searchParams"] }) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/ingresar?next=/buscar");
+  await requireMember("/buscar");
 
   const { habilidad } = await searchParams;
   const parsed = z.uuid().safeParse(habilidad);

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
 
-import { signOut } from "../(auth)/ingresar/actions";
 import { LogoMark } from "../(public)/_components/logo";
 
 import { NavLinks } from "./_components/nav-links";
@@ -19,19 +18,25 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               <span className="hidden text-lg font-semibold tracking-tight sm:inline">{siteConfig.name}</span>
             </span>
           </Link>
-          <div className="flex items-center gap-1 sm:gap-3">
-            <NavLinks />
-            <form action={signOut}>
-              <button type="submit" className="px-2 text-sm font-medium text-muted hover:text-foreground">
-                Salir
-              </button>
-            </form>
-          </div>
+          <NavLinks />
         </div>
       </header>
       <main id="contenido" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
         {children}
       </main>
+      <footer className="border-t border-border">
+        <nav aria-label="Pie de página" className="mx-auto flex max-w-4xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted sm:px-6">
+          <Link href="/terminos" className="hover:text-foreground">
+            Términos
+          </Link>
+          <Link href="/privacidad" className="hover:text-foreground">
+            Privacidad
+          </Link>
+          <a href={`mailto:${siteConfig.contactEmail}`} className="hover:text-foreground">
+            Contacto
+          </a>
+        </nav>
+      </footer>
     </>
   );
 }

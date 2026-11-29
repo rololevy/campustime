@@ -1,6 +1,9 @@
 import "server-only";
 
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
+
+import { siteConfig } from "@/config/site";
 
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/validation/waitlist";
@@ -21,6 +24,8 @@ export type CurrentUser = {
   email: string | null;
   displayName: string;
   roleType: MemberRole | null;
+  /** Versión de los Términos y la Política de privacidad que aceptó (null si nunca). */
+  termsVersion: string | null;
   affiliations: Affiliation[];
 };
 
@@ -49,7 +54,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!claims?.sub) return null;
 
   const [profile, affiliations] = await Promise.all([
-    supabase.from("profiles").select("display_name, role_type").eq("id", claims.sub).maybeSingle(),
+    supabase.from("profiles").select("display_name, role_type, terms_version").eq("id", claims.sub).maybeSingle(),
     supabase
       .from("affiliations")
       .select(
@@ -66,6 +71,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     email: typeof claims.email === "string" ? claims.email : null,
     displayName: profile.data?.display_name ?? "",
     roleType: (profile.data?.role_type as MemberRole | null) ?? null,
+    termsVersion: (profile.data?.terms_version as string | null) ?? null,
     affiliations: (affiliations.data ?? []).map((row) => ({
       id: row.id,
       status: row.status,
@@ -77,6 +83,18 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       campusLocked: row.campus_locked,
     })),
   };
+}
+
+/**
+ * Para las páginas de la app: sin sesión, al login; sin haber aceptado la
+ * versión vigente de los Términos y la Política de privacidad, a /bienvenida.
+ * `path` es a dónde volver después.
+ */
+export async function requireMember(path: string): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/ingresar?next=${encodeURIComponent(path)}`);
+  if (user.termsVersion !== siteConfig.legalVersion) redirect(`/bienvenida?next=${encodeURIComponent(path)}`);
+  return user;
 }
 
 /** Id de la persona con sesión (validando el JWT), o `null`. Para Server Actions. */

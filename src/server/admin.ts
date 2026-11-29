@@ -6,7 +6,7 @@ import { adminErrorMessage, type StaffRole } from "@/lib/admin";
 import type { ReportContext, ReportReason } from "@/lib/moderation";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-import { getCurrentUser } from "./auth";
+import { requireMember } from "./auth";
 import { getSessionAal } from "./mfa";
 
 /** Rol del equipo de quien está logueado, o null. */
@@ -22,8 +22,7 @@ export async function getMyStaffRole(): Promise<StaffRole | null> {
  * sin sesión, al login; sin rol, 404 para no revelar que el panel existe.
  */
 export async function requireStaffRole(path: string, adminOnly = false): Promise<{ userId: string; role: StaffRole }> {
-  const user = await getCurrentUser();
-  if (!user) redirect(`/ingresar?next=${encodeURIComponent(path)}`);
+  const user = await requireMember(path);
   const role = await getMyStaffRole();
   if (!role || (adminOnly && role !== "admin")) notFound();
   return { userId: user.id, role };
