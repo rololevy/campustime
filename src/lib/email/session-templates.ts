@@ -155,3 +155,34 @@ export function reportModerationEmail(data: {
     p("Revisalo en la tabla public.reports (Supabase Studio) hasta que esté el panel de moderación."),
   ]);
 }
+
+/** Aviso a una persona suspendida. */
+export function suspensionEmail(to: string): Email {
+  return build(to, `Tu cuenta de ${siteConfig.name} está suspendida`, [
+    p(`El equipo de moderación suspendió tu cuenta de ${siteConfig.name} después de revisar un reporte.`),
+    p("Mientras dure la suspensión no vas a poder buscar, pedir ni dar clases, ni escribir mensajes. Las clases futuras que tenías pendientes se cancelaron y los créditos reservados volvieron a cada cuenta."),
+    p(`Si creés que es un error, respondé este mail o escribinos a ${siteConfig.contactEmail}.`),
+  ]);
+}
+
+/** Aviso a las dos personas cuando moderación resuelve una disputa. */
+export function disputeSettledEmail(data: { to: string; skillName: string; when: string; paid: boolean; credits: string }): Email {
+  return build(data.to, `Moderación resolvió la disputa de la clase de ${data.skillName}`, [
+    p(`Revisamos lo que pasó con la clase de ${data.skillName} del ${data.when}.`),
+    p(
+      data.paid
+        ? `Decidimos darla por hecha: ${data.credits} pasaron a quien enseñó.`
+        : `Decidimos no darla por hecha: ${data.credits} volvieron a quien iba a aprender.`,
+    ),
+    p(`Si tenés dudas, respondé este mail o escribinos a ${siteConfig.contactEmail}.`),
+    link("Ver tus sesiones", `${siteConfig.url}/sesiones`),
+  ]);
+}
+
+/** Aviso a quien pidió sumar su universidad cuando se aprueba el dominio. */
+export function domainApprovedEmail(data: { to: string; domain: string }): Email {
+  return build(data.to, `Sumamos tu universidad a ${siteConfig.name}`, [
+    p(`Ya aceptamos los emails de ${data.domain}. Si verificaste tu email institucional, tu acreditación ya está activa y recibiste los créditos de bienvenida.`),
+    link("Entrar a CampusTime", `${siteConfig.url}/inicio`),
+  ]);
+}

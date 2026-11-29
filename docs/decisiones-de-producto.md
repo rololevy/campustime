@@ -83,3 +83,32 @@ Las clases son virtuales, así que la sede suma puntos pero no filtra resultados
 
   Se guarda una copia del contenido como evidencia. Moderación recibe un mail con cada reporte. Hay un tope de 10 reportes por persona por día (`reports_max_per_day`). Quien reporta puede bloquear en el mismo paso.
 - Hasta que exista el panel de moderación, los reportes se revisan en `public.reports` desde Supabase Studio.
+
+## 6. Equipo de moderación y panel `/admin` (2026-12-04)
+
+### Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| `moderator` | Ver métricas, resolver reportes, suspender y levantar suspensiones, y resolver disputas. |
+| `admin` | Todo lo anterior, y además aprobar o rechazar los dominios de "Sumá tu universidad". |
+
+### Dar o quitar un rol
+
+Se hace desde el SQL Editor de Supabase, que corre como `service_role`:
+
+```sql
+select public.grant_staff_role('<id de la persona>', 'admin');  -- o 'moderator'
+select public.grant_staff_role('<id de la persona>', null);     -- quitar
+```
+
+### Reglas
+
+- Las funciones `admin_*` usan la sesión de quien las llama, nunca la clave secreta, y verifican su rol. Cada acción queda en `audit_log`, que no se puede editar y se ve en `/admin/registro`.
+- Si alguien sin rol entra a `/admin`, ve "No encontramos esta página": así el panel no queda expuesto.
+- **Suspender** a alguien:
+  - deja de estar acreditado, así que no busca, no aparece y no escribe;
+  - se cancelan sus clases futuras pendientes y se devuelven las reservas;
+  - le llega un mail.
+- **Al resolver una disputa** se les avisa a las dos personas. Al aprobar un dominio se les avisa a quienes lo pidieron.
+- **Pendiente para el próximo PR:** pedir verificación en dos pasos (MFA) a todo el equipo.
