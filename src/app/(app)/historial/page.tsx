@@ -70,8 +70,8 @@ async function History({ searchParams }: { searchParams: PageProps<"/historial">
   const stats = [
     { label: "Clases que diste", value: String(given.length), detail: total(given) },
     { label: "Clases que recibiste", value: String(received.length), detail: total(received) },
-    { label: "Créditos ganados enseñando", value: formatCredits(sum("session_payment", true)), detail: `usaste ${formatCredits(sum("session_payment", false))}` },
-    { label: "Regalos", value: `${formatCredits(sum("donation", true))} recibidos`, detail: `${formatCredits(sum("donation", false))} regalados` },
+    { label: "Créditos ganados enseñando", value: formatCredits(sum("session_payment", true)), detail: `usaste ${formatCredits(sum("session_payment", false))} aprendiendo` },
+    { label: "Regalos recibidos", value: formatCredits(sum("donation", true)), detail: `regalaste ${formatCredits(sum("donation", false))}` },
   ];
 
   const shown = view === "dadas" ? past.filter((s) => s.role === "teacher") : view === "recibidas" ? past.filter((s) => s.role === "learner") : past;
