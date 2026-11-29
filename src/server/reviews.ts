@@ -5,6 +5,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 
 export type PublicReview = {
   id: string;
+  reviewerId: string;
   rating: number;
   comment: string | null;
   createdAt: string;
@@ -15,6 +16,7 @@ export type PublicReview = {
 
 type ReviewRow = {
   id: string;
+  reviewer_id: string;
   rating: number;
   comment: string | null;
   created_at: string;
@@ -30,6 +32,7 @@ export async function listMemberReviews(userId: string): Promise<PublicReview[]>
   if (error) console.error("[reseñas] list_member_reviews:", error.message);
   return ((data as ReviewRow[] | null) ?? []).map((row) => ({
     id: row.id,
+    reviewerId: row.reviewer_id,
     rating: row.rating,
     comment: row.comment,
     createdAt: row.created_at,

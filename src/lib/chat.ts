@@ -1,3 +1,4 @@
+import { BLOCKED_MESSAGE } from "./moderation";
 import { localDate, TIME_ZONE } from "./scheduling";
 
 export const MAX_MESSAGE_LENGTH = 2000;
@@ -57,6 +58,7 @@ export function dayLabel(iso: string, now: Date): string {
 }
 
 const ERRORS: Record<string, string> = {
+  blocked: BLOCKED_MESSAGE,
   conversation_not_found: "No encontramos esta conversación.",
   not_accredited: "Necesitás estar acreditado para escribir.",
   recipient_unavailable: "Esta persona ya no está disponible en CampusTime, así que no le podés escribir.",

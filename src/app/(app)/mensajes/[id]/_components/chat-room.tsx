@@ -7,12 +7,17 @@ import { dayLabel, formatClock, linkify, MAX_MESSAGE_LENGTH, UNREAD_CHANGED_EVEN
 import { localDate } from "@/lib/scheduling";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 
+import { ReportButton } from "../../../_components/report-button";
 import { markReadAction, sendMessageAction } from "../../actions";
 
 const FALLBACK_REFRESH_MS = 15_000;
 
 type Props = {
   conversationId: string;
+  /** La otra persona (para reportar sus mensajes). */
+  other: { id: string; name: string };
+  /** false si bloqueé a la otra persona: no se muestra el cuadro para escribir. */
+  canWrite: boolean;
   messages: ChatMessage[];
   /** Hora del servidor (para "Hoy"/"Ayer" sin diferencias al hidratar). */
   nowMs: number;
@@ -20,7 +25,7 @@ type Props = {
   realtime: { url: string; publishableKey: string } | null;
 };
 
-export function ChatRoom({ conversationId, messages, nowMs, realtime }: Props) {
+export function ChatRoom({ conversationId, other, canWrite, messages, nowMs, realtime }: Props) {
   const router = useRouter();
   const [optimistic, addOptimistic] = useOptimistic(messages, (state, message: ChatMessage) => [...state, message]);
   const [text, setText] = useState("");
@@ -108,7 +113,7 @@ export function ChatRoom({ conversationId, messages, nowMs, realtime }: Props) {
                     {dayLabel(message.createdAt, now)}
                   </li>
                 ) : null}
-                <li className={`flex ${message.mine ? "justify-end" : "justify-start"}`}>
+                <li className={`group flex items-end gap-2 ${message.mine ? "justify-end" : "justify-start"}`}>
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 sm:max-w-[70%] ${
                       message.mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-surface"
@@ -136,6 +141,12 @@ export function ChatRoom({ conversationId, messages, nowMs, realtime }: Props) {
                       {message.pending ? "Enviando…" : formatClock(message.createdAt)}
                     </p>
                   </div>
+                  {!message.mine ? (
+                    // Visible al pasar el mouse o con el teclado; siempre en pantallas táctiles.
+                    <span className="opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                      <ReportButton reportedId={other.id} reportedName={other.name} context="message" contextId={message.id} variant="link" />
+                    </span>
+                  ) : null}
                 </li>
               </Fragment>
             );
@@ -144,48 +155,50 @@ export function ChatRoom({ conversationId, messages, nowMs, realtime }: Props) {
       )}
       <div ref={bottom} />
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-        className="sticky bottom-0 mt-4 border-t border-border bg-background pt-3 pb-4"
-      >
-        <label htmlFor={inputId} className="sr-only">
-          Tu mensaje
-        </label>
-        <div className="flex items-end gap-2">
-          <textarea
-            id={inputId}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                send();
-              }
-            }}
-            rows={1}
-            maxLength={MAX_MESSAGE_LENGTH}
-            placeholder="Escribí un mensaje…"
-            className="field-sizing-content block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
-          />
-          <button
-            type="submit"
-            disabled={sending || text.trim().length === 0}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
-          >
-            Enviar
-          </button>
-        </div>
-        {error ? (
-          <p role="alert" className="mt-2 text-sm font-medium text-danger">
-            {error}
-          </p>
-        ) : (
-          <p className="mt-1.5 text-xs text-muted">Enter para enviar · Shift + Enter para un salto de línea</p>
-        )}
-      </form>
+      {canWrite ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+          className="sticky bottom-0 mt-4 border-t border-border bg-background pt-3 pb-4"
+        >
+          <label htmlFor={inputId} className="sr-only">
+            Tu mensaje
+          </label>
+          <div className="flex items-end gap-2">
+            <textarea
+              id={inputId}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send();
+                }
+              }}
+              rows={1}
+              maxLength={MAX_MESSAGE_LENGTH}
+              placeholder="Escribí un mensaje…"
+              className="field-sizing-content block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
+            />
+            <button
+              type="submit"
+              disabled={sending || text.trim().length === 0}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+            >
+              Enviar
+            </button>
+          </div>
+          {error ? (
+            <p role="alert" className="mt-2 text-sm font-medium text-danger">
+              {error}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-xs text-muted">Enter para enviar · Shift + Enter para un salto de línea</p>
+          )}
+        </form>
+      ) : null}
     </div>
   );
 }

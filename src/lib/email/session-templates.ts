@@ -133,3 +133,25 @@ export function donationEmail(data: { to: string; actorName: string; credits: st
     link("Buscar quién te enseñe", `${siteConfig.url}/buscar`),
   ]);
 }
+
+/** Aviso a moderación de un reporte nuevo. */
+export function reportModerationEmail(data: {
+  to: string;
+  reportId: string;
+  reporter: string;
+  reported: string;
+  reportedId: string;
+  context: string;
+  reason: string;
+  details?: string | null;
+  snapshot?: string | null;
+}): Email {
+  return build(data.to, `[Moderación] Reporte: ${data.reason}`, [
+    p(`Reporte: ${data.reportId}`),
+    p(`Reportó: ${data.reporter} · Reportada: ${data.reported} (${data.reportedId}) · Desde: ${data.context}`),
+    p(`Motivo: ${data.reason}`),
+    ...(data.details ? [quote("Lo que contó", data.details)] : []),
+    ...(data.snapshot ? [quote("Contenido reportado", data.snapshot)] : []),
+    p("Revisalo en la tabla public.reports (Supabase Studio) hasta que esté el panel de moderación."),
+  ]);
+}

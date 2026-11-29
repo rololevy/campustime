@@ -1,5 +1,7 @@
 import * as z from "zod";
 
+import { BLOCKED_MESSAGE } from "./moderation";
+
 /** Montos que se ofrecen, en minutos (la base exige múltiplos de 30). */
 export const DONATION_AMOUNTS = [30, 60, 90, 120] as const;
 
@@ -12,6 +14,7 @@ export const donationSchema = z.object({
 });
 
 const ERRORS: Record<string, string> = {
+  blocked: BLOCKED_MESSAGE,
   not_accredited: "Necesitás estar acreditado para regalar créditos.",
   invalid_recipient: "No le podés regalar créditos a esta persona.",
   invalid_amount: "Elegí cuánto querés regalar.",
