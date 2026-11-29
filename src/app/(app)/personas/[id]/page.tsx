@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
+import * as z from "zod";
+
+import { WEEKDAYS } from "@/lib/availability";
+import { displayNameOrFallback, memberSubtitle, skillLabel } from "@/lib/matching";
+import { getCurrentUser } from "@/server/auth";
+import { getMember } from "@/server/matching";
+
+export const metadata: Metadata = {
+  title: "Perfil",
+  robots: { index: false },
+};
+
+const section = "rounded-2xl border border-border p-6";
+const chip = "rounded-full border border-border bg-surface px-3 py-1 text-sm";
+const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
+
+export default function MemberPage({ params }: PageProps<"/personas/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-muted">Cargando…</p>}>
+      <MemberView params={params} />
+    </Suspense>
+  );
+}
+
+async function MemberView({ params }: { params: PageProps<"/personas/[id]">["params"] }) {
+  const { id } = await params;
+  const user = await getCurrentUser();
+  if (!user) redirect(`/ingresar?next=/personas/${encodeURIComponent(id)}`);
+  if (!z.uuid().safeParse(id).success) notFound();
+
+  const result = await getMember(id);
+  if (!result.ok) {
+    if (result.reason === "not_found") notFound();
+    return (
+      <p className="rounded-2xl border border-border p-6 text-muted">
+        {result.reason === "not_accredited" ? (
+          <>
+            Para ver perfiles, primero acreditá que sos parte de una universidad.{" "}
+            <Link href="/inicio" className={linkClass}>
+              Acreditarme
+            </Link>
+          </>
+        ) : (
+          "No pudimos cargar el perfil. Probá de nuevo en un rato."
+        )}
+      </p>
+    );
+  }
+
+  const member = result.member;
+  const isMe = member.id === user.id;
+  const subtitle = memberSubtitle(member);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link href="/buscar" className={`text-sm ${linkClass}`}>
+          ← Volver a buscar
+        </Link>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight">{displayNameOrFallback(member.displayName)}</h1>
+        {subtitle ? <p className="mt-1 text-muted">{subtitle}</p> : null}
+        <p className="mt-1 text-sm text-muted">
+          {member.sessionsGiven > 0
+            ? `Dio ${member.sessionsGiven} ${member.sessionsGiven === 1 ? "clase" : "clases"} en CampusTime.`
+            : "Todavía no dio clases en CampusTime."}
+        </p>
+        {member.bio ? <p className="mt-4 whitespace-pre-line">{member.bio}</p> : null}
+        {isMe ? (
+          <p className="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm">
+            Así ven tu perfil las demás personas. Lo editás desde tu{" "}
+            <Link href="/inicio" className={linkClass}>
+              inicio
+            </Link>
+            .
+          </p>
+        ) : null}
+      </div>
+
+      <section aria-labelledby="ensena" className={section}>
+        <h2 id="ensena" className="font-semibold">
+          Puede enseñar
+        </h2>
+        {member.teaches.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {member.teaches.map((skill) => (
+              <li key={skill.id}>
+                <span className={chip}>{skillLabel(skill)}</span>
+                {skill.description ? <p className="mt-1 ml-3 text-sm text-muted">{skill.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Todavía no cargó nada.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="horarios" className={section}>
+        <h2 id="horarios" className="font-semibold">
+          Cuándo puede enseñar
+        </h2>
+        {member.availability.length > 0 ? (
+          <>
+            <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+              {WEEKDAYS.map((day, index) => {
+                const slots = member.availability.filter((slot) => slot.weekday === index + 1);
+                if (slots.length === 0) return null;
+                return (
+                  <div key={day} className="contents">
+                    <dt className="font-medium">{day}</dt>
+                    <dd className="mb-2 text-muted tabular-nums sm:mb-0">
+                      {slots.map((slot) => `${slot.start} a ${slot.end}`).join(" · ")}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <p className="mt-3 text-xs text-muted">Hora de Argentina.</p>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Todavía no cargó horarios, así que por ahora no se le pueden pedir clases.</p>
+        )}
+        {!isMe ? (
+          <p className="mt-4 text-sm text-muted">Muy pronto vas a poder pedirle una clase desde acá.</p>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="aprende" className={section}>
+        <h2 id="aprende" className="font-semibold">
+          Quiere aprender
+        </h2>
+        {member.learns.length > 0 ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {member.learns.map((skill) => (
+              <li key={skill.id} className={chip}>
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Todavía no cargó nada.</p>
+        )}
+      </section>
+    </div>
+  );
+}
