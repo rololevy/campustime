@@ -138,3 +138,8 @@ La próxima vez que entre a `/admin` va a configurar la app de nuevo.
   - Se conservan, sin identificar a la persona, los movimientos de créditos, los reportes que hizo y el registro de moderación.
   - Llega un email de confirmación.
 - **Revisión legal:** los textos son una primera versión escrita para que se entiendan. Conviene que los revise el área legal de la facultad antes del lanzamiento público.
+
+## 8. Backups (2026-11-29)
+
+- **Cada noche:** backup de producción, con un simulacro de restauración automático en el mismo workflow. Se cifra con age, con la clave privada fuera de GitHub y de R2, y se guarda en Cloudflare R2 durante 30 días.
+- **Detalle y procedimiento de restauración:** en `docs/backups.md`.
