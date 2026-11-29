@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 
 import { domainDecisionSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
@@ -80,11 +81,10 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
     const result = await approveDomain(input.domain, input.institutionId, input.campusId);
     if (!result.ok) return { status: "error", message: result.message };
     after(() => notifyDomainApproved(input.domain));
-    refresh();
-    return { status: "success", message: `Aprobado. Quedaron acreditadas ${result.value} personas.` };
+    // El pedido deja de estar pendiente y su tarjeta desaparece: el resultado se muestra arriba de la lista.
+    redirect(`/admin/dominios?aprobado=${encodeURIComponent(input.domain)}&acreditadas=${result.value}`);
   }
   const result = await rejectDomain(input.domain, input.note);
   if (!result.ok) return { status: "error", message: result.message };
-  refresh();
-  return { status: "success" };
+  redirect(`/admin/dominios?rechazado=${encodeURIComponent(input.domain)}`);
 }

@@ -131,8 +131,6 @@ export function DomainDecision({ domain, institutions }: { domain: string; insti
   const campuses = institutions.find((i) => i.id === institutionId)?.campuses ?? [];
   const ids = { institution: useId(), campus: useId() };
 
-  if (state.status === "success") return <Feedback state={state.message ? state : { status: "success", message: "Rechazado." }} />;
-
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="domain" value={domain} />
