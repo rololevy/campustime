@@ -88,7 +88,7 @@ function ReportForm({ reportedId, reportedName, context, contextId, onClose }: O
         <h2 id={titleId} className="text-lg font-semibold">
           Reportar {context === "profile" ? `a ${reportedName}` : `${CONTEXT_LABELS[context]} de ${reportedName}`}
         </h2>
-        <p className="mt-1 text-sm text-muted">Solo lo ve el equipo de moderación. {reportedName} no se entera de quién lo reportó.</p>
+        <p className="mt-1 text-sm text-muted">Solo lo ve el equipo de moderación: no le contamos a {reportedName} quién hizo el reporte.</p>
       </div>
 
       <fieldset className="space-y-1.5">
