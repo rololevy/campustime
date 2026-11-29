@@ -1,0 +1,191 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Fragment, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+
+import { dayLabel, formatClock, linkify, MAX_MESSAGE_LENGTH, UNREAD_CHANGED_EVENT, type ChatMessage } from "@/lib/chat";
+import { localDate } from "@/lib/scheduling";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+
+import { markReadAction, sendMessageAction } from "../../actions";
+
+const FALLBACK_REFRESH_MS = 15_000;
+
+type Props = {
+  conversationId: string;
+  messages: ChatMessage[];
+  /** Hora del servidor (para "Hoy"/"Ayer" sin diferencias al hidratar). */
+  nowMs: number;
+  /** Configuración pública de Supabase para Realtime; sin ella, se refresca cada 15 s. */
+  realtime: { url: string; publishableKey: string } | null;
+};
+
+export function ChatRoom({ conversationId, messages, nowMs, realtime }: Props) {
+  const router = useRouter();
+  const [optimistic, addOptimistic] = useOptimistic(messages, (state, message: ChatMessage) => [...state, message]);
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string>();
+  const [sending, startSending] = useTransition();
+  const [live, setLive] = useState(false);
+  const bottom = useRef<HTMLDivElement>(null);
+  const inputId = useId();
+
+  // Tiempo real: ante un mensaje nuevo, se vuelve a pedir la página al servidor.
+  useEffect(() => {
+    if (!realtime) return;
+    const supabase = createBrowserSupabase(realtime);
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (cancelled || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      channel = supabase
+        .channel(`chat:${conversationId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
+          () => router.refresh(),
+        )
+        .subscribe((status) => setLive(status === "SUBSCRIBED"));
+    })();
+    return () => {
+      cancelled = true;
+      setLive(false);
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [conversationId, realtime, router]);
+
+  // Plan B si Realtime no conecta.
+  useEffect(() => {
+    if (live) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") router.refresh();
+    }, FALLBACK_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [live, router]);
+
+  // Al llegar mensajes: marcar como leídos y bajar hasta el último.
+  const lastId = messages.at(-1)?.id;
+  useEffect(() => {
+    void markReadAction(conversationId).then(() => window.dispatchEvent(new Event(UNREAD_CHANGED_EVENT)));
+  }, [conversationId, lastId]);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [optimistic.length]);
+
+  function send() {
+    const body = text.trim();
+    if (!body || sending) return;
+    setError(undefined);
+    startSending(async () => {
+      addOptimistic({ id: `pending-${Date.now()}`, body, mine: true, createdAt: new Date().toISOString(), pending: true });
+      setText("");
+      const result = await sendMessageAction(conversationId, body);
+      if (result.status === "error") {
+        setError(result.message);
+        setText(body);
+      }
+    });
+  }
+
+  const now = new Date(nowMs);
+  return (
+    <div className="flex flex-col">
+      {optimistic.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
+          Todavía no se escribieron. Pueden coordinar acá los detalles de la clase.
+        </p>
+      ) : (
+        <ol className="space-y-2" aria-label="Mensajes">
+          {optimistic.map((message, index) => {
+            const previous = optimistic[index - 1];
+            const newDay = !previous || localDate(new Date(previous.createdAt)) !== localDate(new Date(message.createdAt));
+            return (
+              <Fragment key={message.id}>
+                {newDay ? (
+                  <li aria-hidden="true" className="py-2 text-center text-xs font-medium text-muted">
+                    {dayLabel(message.createdAt, now)}
+                  </li>
+                ) : null}
+                <li className={`flex ${message.mine ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 sm:max-w-[70%] ${
+                      message.mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-surface"
+                    } ${message.pending ? "opacity-70" : ""}`}
+                  >
+                    <span className="sr-only">{message.mine ? "Vos" : "Otra persona"}: </span>
+                    <p className="break-words whitespace-pre-wrap">
+                      {linkify(message.body).map((segment, i) =>
+                        segment.type === "link" ? (
+                          <a
+                            key={i}
+                            href={segment.value}
+                            target="_blank"
+                            rel="nofollow noopener noreferrer"
+                            className="underline underline-offset-2"
+                          >
+                            {segment.value}
+                          </a>
+                        ) : (
+                          <Fragment key={i}>{segment.value}</Fragment>
+                        ),
+                      )}
+                    </p>
+                    <p className={`mt-0.5 text-right text-[11px] ${message.mine ? "text-primary-foreground/75" : "text-muted"}`}>
+                      {message.pending ? "Enviando…" : formatClock(message.createdAt)}
+                    </p>
+                  </div>
+                </li>
+              </Fragment>
+            );
+          })}
+        </ol>
+      )}
+      <div ref={bottom} />
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
+        }}
+        className="sticky bottom-0 mt-4 border-t border-border bg-background pt-3 pb-4"
+      >
+        <label htmlFor={inputId} className="sr-only">
+          Tu mensaje
+        </label>
+        <div className="flex items-end gap-2">
+          <textarea
+            id={inputId}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                send();
+              }
+            }}
+            rows={1}
+            maxLength={MAX_MESSAGE_LENGTH}
+            placeholder="Escribí un mensaje…"
+            className="field-sizing-content block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
+          />
+          <button
+            type="submit"
+            disabled={sending || text.trim().length === 0}
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+          >
+            Enviar
+          </button>
+        </div>
+        {error ? (
+          <p role="alert" className="mt-2 text-sm font-medium text-danger">
+            {error}
+          </p>
+        ) : (
+          <p className="mt-1.5 text-xs text-muted">Enter para enviar · Shift + Enter para un salto de línea</p>
+        )}
+      </form>
+    </div>
+  );
+}

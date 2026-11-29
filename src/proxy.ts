@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
 
 /** Rutas que requieren sesión. El resto del sitio (la landing) sigue estático. */
-const PROTECTED_PREFIXES = ["/inicio", "/buscar", "/personas", "/sesiones"];
+const PROTECTED_PREFIXES = ["/inicio", "/buscar", "/personas", "/sesiones", "/mensajes"];
 
 /**
  * Renueva la sesión de Supabase (cookies) y redirige al login si una ruta
@@ -44,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/inicio/:path*", "/buscar/:path*", "/personas/:path*", "/sesiones/:path*", "/ingresar", "/auth/:path*"],
+  matcher: ["/inicio/:path*", "/buscar/:path*", "/personas/:path*", "/sesiones/:path*", "/mensajes/:path*", "/ingresar", "/auth/:path*"],
 };

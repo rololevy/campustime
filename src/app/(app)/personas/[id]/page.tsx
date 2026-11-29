@@ -7,6 +7,7 @@ import * as z from "zod";
 import { WEEKDAYS } from "@/lib/availability";
 import { displayNameOrFallback, memberSubtitle, skillLabel } from "@/lib/matching";
 import { getCurrentUser } from "@/server/auth";
+import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 import { getMyCredits } from "@/server/credits";
 import { getMember } from "@/server/matching";
@@ -42,7 +43,7 @@ async function MemberView({
   if (!user) redirect(`/ingresar?next=/personas/${encodeURIComponent(id)}`);
   if (!z.uuid().safeParse(id).success) notFound();
 
-  const [result, credits, now] = await Promise.all([getMember(id), getMyCredits(user.id), requestTime()]);
+  const [result, credits, now, chats] = await Promise.all([getMember(id), getMyCredits(user.id), requestTime(), conversationsByPerson()]);
   if (!result.ok) {
     if (result.reason === "not_found") notFound();
     return (
@@ -79,6 +80,14 @@ async function MemberView({
             : "Todavía no dio clases en CampusTime."}
         </p>
         {member.bio ? <p className="mt-4 whitespace-pre-line">{member.bio}</p> : null}
+        {chats.has(member.id) ? (
+          <Link
+            href={`/mensajes/${chats.get(member.id)}`}
+            className="mt-4 inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Mandale un mensaje
+          </Link>
+        ) : null}
         {isMe ? (
           <p className="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm">
             Así ven tu perfil las demás personas. Lo editás desde tu{" "}

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { sessionStage, STAGE_GROUP, type Group } from "@/lib/sessions";
 import { getCurrentUser } from "@/server/auth";
+import { conversationsByPerson } from "@/server/chat";
 import { requestTime } from "@/server/clock";
 import { listMySessions } from "@/server/sessions";
 
@@ -42,7 +43,12 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/sesiones">
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar?next=/sesiones");
 
-  const [sessions, { pedida }, now] = await Promise.all([listMySessions(user.id), searchParams, requestTime()]);
+  const [sessions, { pedida }, now, chats] = await Promise.all([
+    listMySessions(user.id),
+    searchParams,
+    requestTime(),
+    conversationsByPerson(),
+  ]);
   const items = sessions.map((session) => ({ session, stage: sessionStage(session, now) }));
 
   const byGroup = (group: Group) => {
@@ -82,7 +88,7 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/sesiones">
               </h2>
               <ul className="space-y-4">
                 {list.map(({ session, stage }) => (
-                  <SessionCard key={session.id} session={session} stage={stage} />
+                  <SessionCard key={session.id} session={session} stage={stage} conversationId={chats.get(session.otherId)} />
                 ))}
               </ul>
             </section>
