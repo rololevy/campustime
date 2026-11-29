@@ -65,7 +65,7 @@ async function Overview() {
         <h2 id="pendientes" className="font-semibold">
           Pendientes
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {pending.map((item) => (
             <Link
               key={item.href}
@@ -84,7 +84,7 @@ async function Overview() {
           <h2 id={`g-${group.title}`} className="font-semibold">
             {group.title}
           </h2>
-          <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {group.items.map(([label, value]) => (
               <div key={label} className="rounded-2xl border border-border p-4">
                 <dt className="text-sm text-muted">{label}</dt>
