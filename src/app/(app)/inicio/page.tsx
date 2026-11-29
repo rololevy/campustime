@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { listCampuses } from "@/server/accreditation";
+import { getMyStaffRole } from "@/server/admin";
 import { countPending } from "@/lib/sessions";
 import { getCurrentUser } from "@/server/auth";
 import { requestTime } from "@/server/clock";
@@ -47,13 +48,14 @@ async function Home() {
       needsCampus.map(async (a) => [a.id, await listCampuses(a.institutionId as string)] as const),
     ),
   );
-  const [skills, categories, credits, slots, sessions, blocked] = await Promise.all([
+  const [skills, categories, credits, slots, sessions, blocked, staffRole] = await Promise.all([
     listMySkills(user.id),
     listCategories(),
     getMyCredits(user.id),
     listMyAvailability(user.id),
     listMySessions(user.id),
     listBlocked(),
+    getMyStaffRole(),
   ]);
   const pendingSessions = countPending(sessions, await requestTime());
   const firstName = user.displayName.split(" ")[0];
@@ -64,6 +66,12 @@ async function Home() {
         <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `¡Hola, ${firstName}!` : "¡Hola!"}</h1>
         <p className="mt-2 text-muted">Entraste como {user.email}.</p>
       </div>
+
+      {staffRole ? (
+        <Link href="/admin" className="block rounded-2xl border border-border px-5 py-3 text-sm font-medium hover:bg-surface">
+          Panel de moderación →
+        </Link>
+      ) : null}
 
       {pendingSessions > 0 ? (
         <Link

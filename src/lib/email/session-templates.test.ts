@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { donationEmail, escapeHtml, reportModerationEmail, sessionEmail, type SessionEvent } from "./session-templates";
+import {
+  disputeSettledEmail,
+  domainApprovedEmail,
+  donationEmail,
+  escapeHtml,
+  reportModerationEmail,
+  sessionEmail,
+  suspensionEmail,
+  type SessionEvent,
+} from "./session-templates";
 
 const data = {
   to: "caro@example.com",
@@ -66,5 +75,16 @@ describe("reportModerationEmail", () => {
     expect(email.subject).toBe("[Moderación] Reporte: Acoso, insultos o amenazas");
     expect(email.html).toContain("&lt;script&gt;");
     expect(email.html).not.toContain("<script>");
+  });
+});
+
+describe("emails de moderación", () => {
+  it("arman asuntos y textos claros", () => {
+    expect(suspensionEmail("x@example.com").subject).toBe("Tu cuenta de CampusTime está suspendida");
+    const paid = disputeSettledEmail({ to: "x@example.com", skillName: "Python", when: "martes 1 de diciembre, 18:00 a 19:00", paid: true, credits: "1 crédito" });
+    expect(paid.text).toContain("1 crédito pasaron a quien enseñó");
+    const refunded = disputeSettledEmail({ to: "x@example.com", skillName: "Python", when: "martes", paid: false, credits: "1 crédito" });
+    expect(refunded.text).toContain("volvieron a quien iba a aprender");
+    expect(domainApprovedEmail({ to: "x@example.com", domain: "nueva.edu.ar" }).text).toContain("nueva.edu.ar");
   });
 });

@@ -3,7 +3,16 @@ import "server-only";
 import { siteConfig } from "@/config/site";
 import { sendEmail } from "@/lib/email/send";
 import { formatCredits } from "@/lib/credits";
-import { disputeModerationEmail, donationEmail, reportModerationEmail, sessionEmail, type SessionEvent } from "@/lib/email/session-templates";
+import {
+  disputeModerationEmail,
+  disputeSettledEmail,
+  domainApprovedEmail,
+  donationEmail,
+  reportModerationEmail,
+  sessionEmail,
+  suspensionEmail,
+  type SessionEvent,
+} from "@/lib/email/session-templates";
 import { CONTEXT_LABELS, REASON_LABELS, type ReportReason } from "@/lib/moderation";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -118,5 +127,60 @@ export async function notifyReport(reportId: string): Promise<void> {
     );
   } catch (error) {
     console.error(`[moderación] aviso del reporte ${reportId}:`, (error as Error).message);
+  }
+}
+
+async function emailOf(userId: string): Promise<string | null> {
+  const { data } = await createAdminClient().auth.admin.getUserById(userId);
+  return data?.user?.email ?? null;
+}
+
+/** Avisa a la persona que fue suspendida. */
+export async function notifySuspension(userId: string): Promise<void> {
+  try {
+    const to = await emailOf(userId);
+    if (to) await sendEmail(suspensionEmail(to));
+  } catch (error) {
+    console.error(`[admin] aviso de suspensión a ${userId}:`, (error as Error).message);
+  }
+}
+
+/** Avisa a las dos personas de la sesión cómo se resolvió la disputa. */
+export async function notifyDisputeSettled(sessionId: string, paid: boolean): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.from("sessions").select("teacher_id, learner_id, starts_at, duration_minutes, skills(name)").eq("id", sessionId).single();
+    if (error || !data) throw new Error(error?.message ?? "sesión no encontrada");
+    const row = data as unknown as { teacher_id: string; learner_id: string; starts_at: string; duration_minutes: number; skills: { name: string } | null };
+    for (const userId of [row.teacher_id, row.learner_id]) {
+      const to = await emailOf(userId);
+      if (!to) continue;
+      await sendEmail(
+        disputeSettledEmail({
+          to,
+          skillName: row.skills?.name ?? "una habilidad",
+          when: formatSessionWhen(row.starts_at, row.duration_minutes),
+          paid,
+          credits: formatCredits(row.duration_minutes),
+        }),
+      );
+    }
+  } catch (error) {
+    console.error(`[admin] aviso de disputa ${sessionId}:`, (error as Error).message);
+  }
+}
+
+/** Avisa a quienes pidieron sumar el dominio que ya fue aprobado. */
+export async function notifyDomainApproved(domain: string): Promise<void> {
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin.from("domain_requests").select("requested_by").eq("domain", domain).eq("status", "approved");
+    const people = [...new Set(((data as { requested_by: string }[] | null) ?? []).map((row) => row.requested_by))];
+    for (const userId of people) {
+      const to = await emailOf(userId);
+      if (to) await sendEmail(domainApprovedEmail({ to, domain }));
+    }
+  } catch (error) {
+    console.error(`[admin] aviso de dominio ${domain}:`, (error as Error).message);
   }
 }

@@ -1,0 +1,66 @@
+import * as z from "zod";
+
+export type StaffRole = "admin" | "moderator";
+
+export const ACTION_LABELS: Record<string, string> = {
+  staff_role_granted: "Dio un rol del equipo",
+  staff_role_revoked: "Quitó un rol del equipo",
+  report_resolved: "Resolvió un reporte",
+  report_dismissed: "Descartó un reporte",
+  user_suspended: "Suspendió una cuenta",
+  user_unsuspended: "Levantó una suspensión",
+  dispute_paid: "Resolvió una disputa pagando a quien enseñó",
+  dispute_refunded: "Resolvió una disputa devolviendo a quien aprendió",
+  domain_approved: "Aprobó un dominio",
+  domain_rejected: "Rechazó un dominio",
+};
+
+export function actionLabel(action: string): string {
+  return ACTION_LABELS[action] ?? action;
+}
+
+const note = z.string().trim().max(1000, { error: "Usá como máximo 1000 caracteres." }).optional().default("");
+
+export const resolveReportSchema = z.object({
+  reportId: z.uuid(),
+  decision: z.enum(["dismiss", "resolve", "suspend"], { error: "Elegí qué hacer." }),
+  note,
+});
+
+export const settleDisputeSchema = z.object({
+  sessionId: z.uuid(),
+  decision: z.enum(["pay", "refund"], { error: "Elegí qué hacer." }),
+  note,
+});
+
+export const suspensionSchema = z.object({
+  userId: z.uuid(),
+  suspended: z.enum(["true", "false"]).transform((value) => value === "true"),
+  note,
+});
+
+export const domainDecisionSchema = z.discriminatedUnion("decision", [
+  z.object({
+    decision: z.literal("approve"),
+    domain: z.string().trim().toLowerCase().min(3),
+    institutionId: z.uuid({ error: "Elegí la universidad." }),
+    campusId: z
+      .uuid()
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+  }),
+  z.object({ decision: z.literal("reject"), domain: z.string().trim().toLowerCase().min(3), note }),
+]);
+
+const ERRORS: Record<string, string> = {
+  forbidden: "No tenés permiso para hacer esto.",
+  invalid_state: "Esto ya se resolvió mientras tanto. Recargá la página.",
+  invalid_target: "No se puede aplicar a esta cuenta.",
+  note_too_long: "Usá como máximo 1000 caracteres.",
+  webmail_not_allowed: "Ese dominio es de un correo público (Gmail, Outlook…): no se puede aprobar.",
+};
+
+export function adminErrorMessage(dbMessage: string | undefined): string {
+  const code = Object.keys(ERRORS).find((key) => dbMessage?.includes(key));
+  return code ? ERRORS[code] : "No se pudo completar la acción. Probá de nuevo.";
+}

@@ -1,0 +1,181 @@
+"use client";
+
+import { useActionState, useId, useState } from "react";
+
+import type { ActionState } from "../../(app)/inicio/actions";
+import { domainDecisionAction, resolveReportAction, setSuspensionAction, settleDisputeAction } from "../actions";
+
+const idle: ActionState = { status: "idle" };
+const field =
+  "block w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground shadow-xs focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40";
+const primary =
+  "inline-flex h-9 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
+const secondary =
+  "inline-flex h-9 items-center justify-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
+const danger =
+  "inline-flex h-9 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
+
+function Feedback({ state }: { state: ActionState }) {
+  if (state.status === "error") {
+    return (
+      <p role="alert" className="text-sm font-medium text-danger">
+        {state.message}
+      </p>
+    );
+  }
+  if (state.status === "success" && state.message) {
+    return (
+      <p role="status" className="text-sm font-medium text-success">
+        {state.message}
+      </p>
+    );
+  }
+  return null;
+}
+
+function NoteField({ placeholder }: { placeholder: string }) {
+  const id = useId();
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-xs font-medium text-muted">
+        Nota interna (opcional; queda en el registro)
+      </label>
+      <input id={id} name="note" maxLength={1000} placeholder={placeholder} className={field} />
+    </div>
+  );
+}
+
+/** Descartar, resolver o resolver y suspender un reporte. */
+export function ReportDecision({ reportId, reportedName, alreadySuspended }: { reportId: string; reportedName: string; alreadySuspended: boolean }) {
+  const [state, action, pending] = useActionState(resolveReportAction, idle);
+  const [confirmSuspend, setConfirmSuspend] = useState(false);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="reportId" value={reportId} />
+      <NoteField placeholder="Por ejemplo: revisé el chat, hay insultos." />
+      {confirmSuspend ? (
+        <div className="space-y-2 rounded-xl border border-danger/40 p-3 text-sm">
+          <p>
+            ¿Suspender a {reportedName}? No va a poder usar CampusTime y se cancelan sus clases futuras pendientes. Le avisamos por mail.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" name="decision" value="suspend" disabled={pending} className={danger}>
+              Sí, resolver y suspender
+            </button>
+            <button type="button" onClick={() => setConfirmSuspend(false)} className={secondary}>
+              No
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" name="decision" value="resolve" disabled={pending} className={primary}>
+            Resolver
+          </button>
+          <button type="submit" name="decision" value="dismiss" disabled={pending} className={secondary}>
+            Descartar
+          </button>
+          {!alreadySuspended ? (
+            <button type="button" onClick={() => setConfirmSuspend(true)} className={secondary}>
+              Resolver y suspender…
+            </button>
+          ) : null}
+        </div>
+      )}
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Levantar una suspensión. */
+export function LiftSuspension({ userId, name }: { userId: string; name: string }) {
+  const [state, action, pending] = useActionState(setSuspensionAction, idle);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="suspended" value="false" />
+      <button type="submit" disabled={pending} aria-label={`Levantar la suspensión de ${name}`} className={secondary}>
+        Levantar suspensión
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Pagar a quien enseñó o devolver a quien aprendió. */
+export function DisputeDecision({ sessionId, teacherName, learnerName }: { sessionId: string; teacherName: string; learnerName: string }) {
+  const [state, action, pending] = useActionState(settleDisputeAction, idle);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="sessionId" value={sessionId} />
+      <NoteField placeholder="Por ejemplo: las dos personas confirmaron por mail que no se conectaron." />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" name="decision" value="pay" disabled={pending} className={primary}>
+          Se dio: pagar a {teacherName}
+        </button>
+        <button type="submit" name="decision" value="refund" disabled={pending} className={secondary}>
+          No se dio: devolver a {learnerName}
+        </button>
+      </div>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+type Institution = { id: string; name: string; campuses: { id: string; name: string }[] };
+
+/** Aprobar un dominio (eligiendo universidad y sede) o rechazarlo. */
+export function DomainDecision({ domain, institutions }: { domain: string; institutions: Institution[] }) {
+  const [state, action, pending] = useActionState(domainDecisionAction, idle);
+  const [institutionId, setInstitutionId] = useState("");
+  const campuses = institutions.find((i) => i.id === institutionId)?.campuses ?? [];
+  const ids = { institution: useId(), campus: useId() };
+
+  if (state.status === "success") return <Feedback state={state.message ? state : { status: "success", message: "Rechazado." }} />;
+
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="domain" value={domain} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <label htmlFor={ids.institution} className="block text-xs font-medium text-muted">
+            Universidad
+          </label>
+          <select id={ids.institution} name="institutionId" value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} className={field}>
+            <option value="">Elegí…</option>
+            {institutions.map((institution) => (
+              <option key={institution.id} value={institution.id}>
+                {institution.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={ids.campus} className="block text-xs font-medium text-muted">
+            Sede (opcional: si el dominio es de una sola)
+          </label>
+          <select id={ids.campus} name="campusId" defaultValue="" disabled={campuses.length === 0} className={field}>
+            <option value="">Toda la universidad</option>
+            {campuses.map((campus) => (
+              <option key={campus.id} value={campus.id}>
+                {campus.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" name="decision" value="approve" disabled={pending || !institutionId} className={primary}>
+          Aprobar dominio
+        </button>
+        <button type="submit" name="decision" value="reject" disabled={pending} className={secondary}>
+          Rechazar
+        </button>
+      </div>
+      <p className="text-xs text-muted">
+        Si la universidad todavía no está en la lista, hay que cargarla primero desde Supabase (en un PR con migración).
+      </p>
+      <Feedback state={state} />
+    </form>
+  );
+}
