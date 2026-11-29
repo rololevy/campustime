@@ -1,0 +1,80 @@
+name: Backup de la base
+
+# Todas las noches: vuelca producción, prueba restaurarla en un Supabase limpio,
+# la cifra con age y la sube a Cloudflare R2 (30 días de retención).
+# En los PR que tocan esto corre contra staging y no sube nada.
+# Nunca se guarda como artifact: el repo es público.
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03:17 hora de Argentina
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Proyecto
+        type: choice
+        options: [prod, staging]
+        default: prod
+  pull_request:
+    paths:
+      - ".github/workflows/backup.yml"
+      - "scripts/backup/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-${{ github.event.inputs.project || github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Backup cifrado con prueba de restauración
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROJECT: ${{ github.event_name == 'pull_request' && 'staging' || github.event.inputs.project || 'prod' }}
+      POOLER_HOST: aws-0-sa-east-1.pooler.supabase.com
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Volcar roles, esquema y datos
+        env:
+          REF: ${{ env.PROJECT == 'prod' && vars.SUPABASE_PROJECT_REF_PROD || vars.SUPABASE_PROJECT_REF_STAGING }}
+          DB_PASSWORD: ${{ env.PROJECT == 'prod' && secrets.SUPABASE_DB_PASSWORD_PROD || secrets.SUPABASE_DB_PASSWORD_STAGING }}
+        run: scripts/backup/dump.sh "$RUNNER_TEMP/backup"
+
+      - name: Levantar un Supabase local limpio (aplica las migraciones)
+        run: >-
+          supabase start
+          -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      - name: Simulacro de restauración
+        run: scripts/backup/restore-check.sh "$RUNNER_TEMP/backup"
+
+      - name: Cifrar con la clave pública
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          name="campustime-${PROJECT}-$(date -u +%Y-%m-%dT%H%MZ).tar.gz.age"
+          scripts/backup/encrypt.sh "$RUNNER_TEMP/backup" "$RECIPIENT" "$RUNNER_TEMP/$name"
+          echo "BACKUP_FILE=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+
+      - name: Subir a R2 y aplicar la retención
+        if: github.event_name != 'pull_request'
+        env:
+          S3_ENDPOINT: ${{ vars.BACKUP_S3_ENDPOINT }}
+          S3_BUCKET: ${{ vars.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+        run: scripts/backup/upload.sh "$BACKUP_FILE" "$PROJECT/"
+
+      - name: Borrar los archivos sin cifrar
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/backup"
