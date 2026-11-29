@@ -53,7 +53,8 @@ const PAST_BADGE: Partial<Record<SessionItem["status"], string>> = {
   refunded: "Sin confirmar",
 };
 
-export function SessionCard({ session, stage }: { session: SessionItem; stage: Stage }) {
+/** `conversationId`: el chat con la otra persona, si existe. */
+export function SessionCard({ session, stage, conversationId }: { session: SessionItem; stage: Stage; conversationId?: string }) {
   const badge =
     stage === "past"
       ? {
@@ -99,6 +100,12 @@ export function SessionCard({ session, stage }: { session: SessionItem; stage: S
       ) : null}
 
       <SessionActions sessionId={session.id} stage={stage} otherName={session.otherName} />
+
+      {conversationId && stage !== "past" ? (
+        <Link href={`/mensajes/${conversationId}`} className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+          Escribile a {session.otherName}
+        </Link>
+      ) : null}
     </li>
   );
 }
