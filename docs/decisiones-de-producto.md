@@ -143,3 +143,4 @@ La próxima vez que entre a `/admin` va a configurar la app de nuevo.
 
 - **Cada noche:** backup de producción, con un simulacro de restauración automático en el mismo workflow. Se cifra con age, con la clave privada fuera de GitHub y de R2, y se guarda en Cloudflare R2 durante 30 días.
 - **Detalle y procedimiento de restauración:** en `docs/backups.md`.
+- **Política de privacidad:** pasa a la versión `2026-12-02`, que agrega los backups en R2 (Estados Unidos) y su retención de 30 días. Hay que aceptarla de nuevo. La versión anterior figuraba con fecha 2026-12-06 por error.

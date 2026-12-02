@@ -119,8 +119,8 @@ export default function PrivacyPage() {
               <strong className={strong}>Brevo</strong>: envío de emails, en la Unión Europea.
             </li>
             <li>
-              <strong className={strong}>Cloudflare</strong>: dominio, verificación anti-bots (Turnstile) y reenvío del email de contacto, en Estados Unidos y
-              otros países.
+              <strong className={strong}>Cloudflare</strong>: dominio, verificación anti-bots (Turnstile), reenvío del email de contacto y copias de
+              seguridad cifradas de la base (R2, en Estados Unidos).
             </li>
             <li>
               <strong className={strong}>Google</strong>: solo si elegís entrar con tu cuenta de Google.
@@ -146,6 +146,9 @@ export default function PrivacyPage() {
               registro de acciones de moderación.
             </li>
             <li>Los datos de la lista de espera, hasta doce meses después del lanzamiento en tu universidad, o hasta que borres tu cuenta.</li>
+            <li>
+              Las copias de seguridad cifradas se guardan 30 días: si borrás tu cuenta, tus datos desaparecen también de ellas a más tardar 30 días después.
+            </li>
           </ul>
         </section>
 
@@ -153,7 +156,8 @@ export default function PrivacyPage() {
           <h2>Cómo los protegemos</h2>
           <p>
             Todo viaja cifrado (HTTPS). No guardamos contraseñas. La base de datos controla qué puede ver cada persona fila por fila, y el equipo de
-            moderación entra al panel con verificación en dos pasos.
+            moderación entra al panel con verificación en dos pasos. Hacemos una copia de seguridad cifrada por noche; solo se puede descifrar con
+            una clave que no está guardada en ningún servidor.
           </p>
         </section>
 
