@@ -59,8 +59,8 @@ export default function PrivacyPage() {
               <strong className={strong}>Lista de espera:</strong> si te anotaste antes del lanzamiento, los datos de ese formulario.
             </li>
             <li>
-              <strong className={strong}>Datos técnicos:</strong> cookies de sesión (para mantenerte adentro) y los registros que guardan nuestros
-              proveedores al prestar el servicio, como la dirección IP.
+              <strong className={strong}>Datos técnicos:</strong> cookies de sesión (para mantenerte adentro), los registros que guardan nuestros
+              proveedores al prestar el servicio (como la dirección IP) y los reportes de errores del sitio.
             </li>
           </ul>
           <p>No pedimos DNI, teléfono ni domicilio, y no usamos cookies de publicidad ni de seguimiento.</p>
@@ -121,6 +121,10 @@ export default function PrivacyPage() {
             <li>
               <strong className={strong}>Cloudflare</strong>: dominio, verificación anti-bots (Turnstile), reenvío del email de contacto y copias de
               seguridad cifradas de la base (R2, en Estados Unidos).
+            </li>
+            <li>
+              <strong className={strong}>Sentry</strong>: registro de errores técnicos del sitio, en la Unión Europea (Alemania). Antes de enviarse se
+              les quitan emails, cookies, direcciones IP y códigos de acceso; de vos solo queda un identificador interno.
             </li>
             <li>
               <strong className={strong}>Google</strong>: solo si elegís entrar con tu cuenta de Google.

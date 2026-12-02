@@ -15,6 +15,7 @@ import {
 } from "@/lib/email/session-templates";
 import { CONTEXT_LABELS, REASON_LABELS, type ReportReason } from "@/lib/moderation";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
+import { reportError } from "@/lib/observability/report";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { SESSION_SELECT, toSessionItem } from "./sessions";
@@ -68,7 +69,7 @@ export async function notifySession(sessionId: string, event: SessionEvent, acto
       );
     }
   } catch (error) {
-    console.error(`[sesiones] aviso ${event} de ${sessionId}:`, (error as Error).message);
+    reportError("email-sesion", error, { event, sessionId });
   }
 }
 
@@ -86,7 +87,7 @@ export async function notifyDonation(fromId: string, toId: string, minutes: numb
       donationEmail({ to, actorName: from?.display_name.trim() || "Alguien de CampusTime", credits: formatCredits(minutes), memo: memo || null }),
     );
   } catch (error) {
-    console.error(`[créditos] aviso de regalo a ${toId}:`, (error as Error).message);
+    reportError("email-regalo", error, { toId });
   }
 }
 
@@ -126,7 +127,7 @@ export async function notifyReport(reportId: string): Promise<void> {
       }),
     );
   } catch (error) {
-    console.error(`[moderación] aviso del reporte ${reportId}:`, (error as Error).message);
+    reportError("email-reporte", error, { reportId });
   }
 }
 
@@ -141,7 +142,7 @@ export async function notifySuspension(userId: string): Promise<void> {
     const to = await emailOf(userId);
     if (to) await sendEmail(suspensionEmail(to));
   } catch (error) {
-    console.error(`[admin] aviso de suspensión a ${userId}:`, (error as Error).message);
+    reportError("email-suspension", error, { userId });
   }
 }
 
@@ -166,7 +167,7 @@ export async function notifyDisputeSettled(sessionId: string, paid: boolean): Pr
       );
     }
   } catch (error) {
-    console.error(`[admin] aviso de disputa ${sessionId}:`, (error as Error).message);
+    reportError("email-disputa", error, { sessionId });
   }
 }
 
@@ -181,6 +182,6 @@ export async function notifyDomainApproved(domain: string): Promise<void> {
       if (to) await sendEmail(domainApprovedEmail({ to, domain }));
     }
   } catch (error) {
-    console.error(`[admin] aviso de dominio ${domain}:`, (error as Error).message);
+    reportError("email-dominio", error, { domain });
   }
 }

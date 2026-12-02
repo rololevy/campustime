@@ -5,6 +5,7 @@ import { after } from "next/server";
 
 import { sendEmail } from "@/lib/email/send";
 import { accountDeletedEmail } from "@/lib/email/session-templates";
+import { reportError } from "@/lib/observability/report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -30,13 +31,13 @@ export async function deleteAccountAction(_previous: ActionState, formData: Form
 
   const prepared = await supabase.rpc("prepare_account_deletion");
   if (prepared.error) {
-    console.error("[cuenta] prepare_account_deletion:", prepared.error.message);
+    reportError("borrar-cuenta", new Error(prepared.error.message), { userId, paso: "prepare" });
     return { status: "error", message: "No pudimos borrar tu cuenta. Probá de nuevo o escribinos." };
   }
 
   const { error } = await createAdminClient().auth.admin.deleteUser(userId);
   if (error) {
-    console.error("[cuenta] deleteUser:", error.message);
+    reportError("borrar-cuenta", error, { userId, paso: "deleteUser" });
     return { status: "error", message: "No pudimos borrar tu cuenta. Probá de nuevo o escribinos." };
   }
 
@@ -47,7 +48,7 @@ export async function deleteAccountAction(_previous: ActionState, formData: Form
       try {
         await sendEmail(accountDeletedEmail(email));
       } catch (mailError) {
-        console.error("[cuenta] aviso de borrado:", (mailError as Error).message);
+        reportError("email-borrado", mailError);
       }
     });
   }
