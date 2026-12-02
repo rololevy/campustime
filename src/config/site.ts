@@ -23,7 +23,7 @@ export const siteConfig = {
    * Versión vigente de los Términos y la Política de privacidad (fecha). Se guarda
    * con cada consentimiento; si cambia, se pide aceptar de nuevo al entrar.
    */
-  legalVersion: "2026-12-06",
+  legalVersion: "2026-12-02",
   /** Versión de la política que se registra en la lista de espera. */
-  privacyPolicyVersion: "2026-12-06",
+  privacyPolicyVersion: "2026-12-02",
 } as const;
