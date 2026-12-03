@@ -8,6 +8,8 @@ const PORT = Number(process.env.E2E_PORT ?? 3000);
 
 export default defineConfig({
   testDir: "e2e",
+  // Antes de todo: calentar Realtime (ver e2e/global-setup.ts).
+  globalSetup: "./e2e/global-setup.ts",
   // Las pruebas comparten una base: de a una, en orden.
   workers: 1,
   fullyParallel: false,
