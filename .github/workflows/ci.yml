@@ -54,6 +54,50 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
+  e2e:
+    name: Pruebas de navegador (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Levantar Supabase local (con Auth, Realtime y Mailpit)
+        run: >-
+          supabase start
+          -x storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Variables de la app apuntando al Supabase local
+        run: |
+          eval "$(supabase status -o env | sed 's/^/export SB_/')"
+          {
+            echo "SUPABASE_URL=$SB_API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$SB_API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${SB_PUBLISHABLE_KEY:-$SB_ANON_KEY}"
+            echo "SUPABASE_SECRET_KEY=${SB_SECRET_KEY:-$SB_SERVICE_ROLE_KEY}"
+            echo "MAILPIT_URL=${SB_MAILPIT_URL:-${SB_INBUCKET_URL:-http://127.0.0.1:54324}}"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+            echo "EMAIL_DELIVERY=log"
+          } >> "$GITHUB_ENV"
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build de producción
+        run: npm run build
+      - name: Pruebas
+        run: npx playwright test
+      # Solo datos de prueba: sirve para ver qué falló (capturas y trazas).
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
   docker:
     name: Imagen Docker (portabilidad)
     runs-on: ubuntu-latest

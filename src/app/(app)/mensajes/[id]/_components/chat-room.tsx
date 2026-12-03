@@ -96,7 +96,8 @@ export function ChatRoom({ conversationId, other, canWrite, messages, nowMs, rea
 
   const now = new Date(nowMs);
   return (
-    <div className="flex flex-col">
+    // data-realtime: si la suscripción en tiempo real está activa (lo usan las pruebas de navegador).
+    <div className="flex flex-col" data-realtime={live ? "conectado" : "desconectado"}>
       {optimistic.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted">
           Todavía no se escribieron. Pueden coordinar acá los detalles de la clase.

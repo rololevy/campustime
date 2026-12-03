@@ -282,13 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Plantillas locales con el código de 6 dígitos (como en producción). Las pruebas
+      // de navegador lo leen de Mailpit para probar el ingreso real.
+      "template": {
+        "magic_link": {
+          "subject": "Tu código para entrar a CampusTime",
+          "content_path": "./supabase/templates/codigo-de-ingreso.html"
+        },
+        "confirmation": {
+          "subject": "Tu código para entrar a CampusTime",
+          "content_path": "./supabase/templates/codigo-de-ingreso.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
