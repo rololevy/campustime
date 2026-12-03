@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import * as Sentry from "@sentry/nextjs";
+import { useActionState, useId, useState, useTransition } from "react";
 
 import type { ActionState } from "../../(app)/inicio/actions";
 import { domainDecisionAction, resolveReportAction, sentryTestAction, setSuspensionAction, settleDisputeAction } from "../actions";
@@ -178,15 +179,36 @@ export function DomainDecision({ domain, institutions }: { domain: string; insti
   );
 }
 
-/** Botón para mandar un error de prueba al monitoreo. */
+/** Botones para mandar un error de prueba al monitoreo: desde el servidor y desde el navegador (por el túnel). */
 export function SentryTest() {
   const [state, action, pending] = useActionState(sentryTestAction, idle);
+  const [browserState, setBrowserState] = useState<ActionState>(idle);
+  const [sending, startSending] = useTransition();
+
+  function sendFromBrowser() {
+    startSending(async () => {
+      const eventId = Sentry.captureException(new Error("Prueba de monitoreo enviada desde el navegador"), { tags: { area: "prueba" } });
+      const delivered = await Sentry.flush(5000);
+      setBrowserState(
+        delivered
+          ? { status: "success", message: `Enviado desde el navegador. Buscalo en Sentry con el id ${eventId}.` }
+          : { status: "error", message: "El navegador no pudo confirmar el envío (¿un bloqueador?)." },
+      );
+    });
+  }
+
   return (
-    <form action={action} className="space-y-2">
-      <button type="submit" disabled={pending} className={secondary}>
-        Mandar un error de prueba
-      </button>
+    <div className="space-y-2">
+      <form action={action} className="flex flex-wrap gap-2">
+        <button type="submit" disabled={pending} className={secondary}>
+          Error de prueba del servidor
+        </button>
+        <button type="button" onClick={sendFromBrowser} disabled={sending} className={secondary}>
+          Error de prueba del navegador
+        </button>
+      </form>
       <Feedback state={state} />
-    </form>
+      <Feedback state={browserState} />
+    </div>
   );
 }

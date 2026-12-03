@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 
-import { sentryOptions } from "@/lib/observability/sentry-options";
+import { SENTRY_TUNNEL_PATH, sentryOptions } from "@/lib/observability/sentry-options";
 
-Sentry.init(sentryOptions);
+Sentry.init({ ...sentryOptions, tunnel: { path: SENTRY_TUNNEL_PATH } });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

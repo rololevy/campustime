@@ -45,6 +45,5 @@ export default withSentryConfig(nextConfig, {
   telemetry: false,
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
-  // Los eventos del navegador pasan por el propio sitio: los bloqueadores de anuncios no los frenan.
-  tunnelRoute: "/monitoreo",
+  // El túnel de eventos del navegador se configura en Sentry.init (instrumentation-client y sentry.server.config).
 });

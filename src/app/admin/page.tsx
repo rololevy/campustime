@@ -101,7 +101,7 @@ async function Overview() {
         <h2 id="monitoreo" className="font-semibold">
           Monitoreo de errores
         </h2>
-        <p className="text-sm text-muted">Manda un error de prueba a Sentry para comprobar que los avisos llegan.</p>
+        <p className="text-sm text-muted">Manda un error de prueba a Sentry para comprobar que los avisos llegan, desde el servidor y desde el navegador.</p>
         <SentryTest />
       </section>
     </div>
