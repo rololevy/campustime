@@ -139,7 +139,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/historial">
                   {rating ? (
                     <>
                       {" · "}
-                      <span className="text-accent" aria-hidden="true">
+                      <span className="text-star" aria-hidden="true">
                         {"★".repeat(rating)}
                       </span>
                       <span className="sr-only">tu calificación: {rating} de 5</span>

@@ -31,7 +31,7 @@ export function BlockButton({ userId, name }: { userId: string; name: string }) 
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-10 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
+          className="inline-flex h-10 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:opacity-90 disabled:opacity-60"
         >
           Sí, bloquear
         </button>

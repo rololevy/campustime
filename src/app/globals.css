@@ -2,8 +2,8 @@
 
 /*
  * Tokens de diseño. Los pares texto/fondo cumplen contraste WCAG AA en modo
- * claro y oscuro. El acento (ámbar) es decorativo: no usarlo como color de
- * texto sobre fondo claro.
+ * claro y oscuro (texto 4.5:1; estrellas, 3:1 por ser gráficas). El acento
+ * (ámbar) es decorativo: no usarlo como color de texto sobre fondo claro.
  */
 :root {
   --background: #ffffff;
@@ -18,8 +18,10 @@
   --primary-soft: #eef0ff;
   --accent: #f59e0b;
   --accent-soft: #fff4dc;
-  --success: #15803d;
+  --success: #166534;
   --danger: #b91c1c;
+  --danger-foreground: #ffffff;
+  --star: #d97706;
   --ring: #6366f1;
 }
 
@@ -39,6 +41,8 @@
     --accent-soft: #2e2410;
     --success: #4ade80;
     --danger: #f87171;
+    --danger-foreground: #0b1020;
+    --star: #fbbf24;
     --ring: #a5b4fc;
   }
 }
@@ -58,6 +62,8 @@
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-star: var(--star);
   --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }

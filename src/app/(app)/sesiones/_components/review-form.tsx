@@ -36,7 +36,7 @@ export function ReviewForm({ sessionId, otherName }: { sessionId: string; otherN
               <span
                 aria-hidden="true"
                 className={`block text-3xl leading-none transition-colors peer-focus-visible:rounded peer-focus-visible:outline-2 peer-focus-visible:outline-ring ${
-                  value <= shown ? "text-accent" : "text-border"
+                  value <= shown ? "text-star" : "text-border"
                 }`}
               >
                 ★
@@ -61,7 +61,7 @@ export function ReviewForm({ sessionId, otherName }: { sessionId: string; otherN
           rows={2}
           maxLength={500}
           placeholder="¿Qué te sirvió? ¿Qué mejorarías?"
-          className="block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
+          className="block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
         />
       </div>
       <p className="text-xs text-muted">

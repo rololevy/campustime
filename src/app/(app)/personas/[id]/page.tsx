@@ -210,7 +210,7 @@ async function MemberView({
             {reviews.map((review) => (
               <li key={review.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
                 <p>
-                  <span className="text-accent" aria-hidden="true">
+                  <span className="text-star" aria-hidden="true">
                     {"★".repeat(review.rating)}
                   </span>
                   <span className="text-border" aria-hidden="true">
