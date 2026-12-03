@@ -9,6 +9,10 @@ updates:
       # Los tipos de Node siguen a la versión que usamos (Node 24); se suben a mano.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 (el compilador en Go) todavía no es compatible con typescript-eslint
+      # (que pide < 6.1). Revisar cuando eslint-config-next lo soporte.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       dependencias-menores:
         update-types: [minor, patch]

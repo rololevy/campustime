@@ -1,5 +1,8 @@
 import { scrubBreadcrumb, scrubEvent } from "./scrub";
 
+/** Ruta propia por la que el navegador manda los eventos (los bloqueadores de anuncios no la frenan). */
+export const SENTRY_TUNNEL_PATH = "/monitoreo";
+
 /**
  * Opciones comunes de Sentry (cliente, servidor y edge). Sin
  * NEXT_PUBLIC_SENTRY_DSN queda apagado: local, tests y la imagen de Docker.
