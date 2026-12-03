@@ -16,11 +16,19 @@ const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 /** Analiza la página tal como está, en modo claro y en modo oscuro. */
 async function analyze(page: Page, label: string): Promise<string[]> {
   const problems: string[] = [];
+  // Sin transiciones: al cambiar de modo, axe mediría los colores a mitad de camino.
+  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     for (const violation of violations) {
-      const where = violation.nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ");
+      const where = violation.nodes
+        .slice(0, 3)
+        .map((node) => {
+          const contrast = node.any.find((check) => check.id === "color-contrast")?.data as { fgColor?: string; bgColor?: string; contrastRatio?: number } | undefined;
+          return node.target.join(" ") + (contrast?.fgColor ? ` [${contrast.fgColor} sobre ${contrast.bgColor} = ${contrast.contrastRatio}]` : "");
+        })
+        .join(" | ");
       console.log(`[axe] ${label} (${colorScheme}) · ${violation.impact} · ${violation.id}: ${violation.help} → ${where}`);
       if (violation.impact === "serious" || violation.impact === "critical") problems.push(`${label} (${colorScheme}): ${violation.id}`);
     }

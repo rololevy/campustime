@@ -12,7 +12,7 @@ test("pedir, aceptar, confirmar, pagar y calificar una clase", async ({ browser 
 
   // Lu busca Python y le pide una clase de 1 hora a Teo.
   await learner.goto(`/buscar?habilidad=${await skillId("python")}`);
-  await learner.getByRole("link", { name: "Ver el perfil de Teo Enseña" }).click();
+  await learner.getByRole("link", { name: "Ver perfil de Teo Enseña" }).click();
   const form = learner.locator("section[aria-labelledby=pedir] form");
   await expect(form.getByLabel("Qué querés aprender")).toHaveValue(await skillId("python"));
   await form.getByLabel(/Mensaje/).fill("Quiero repasar listas");

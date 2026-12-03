@@ -29,7 +29,7 @@ export function MatchCard({ match, skillId }: { match: TeacherMatch; skillId?: s
         </div>
         <Link
           href={href}
-          aria-label={`Ver el perfil de ${name}`}
+          aria-label={`Ver perfil de ${name}`}
           className="inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           Ver perfil
