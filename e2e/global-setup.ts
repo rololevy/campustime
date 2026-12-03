@@ -10,6 +10,7 @@ import { admin, createPerson, deleteCreatedPeople, skillId } from "./support/peo
 export default async function globalSetup(): Promise<void> {
   const teacher = await createPerson("Calentamiento A", { teaches: ["python"] });
   const learner = await createPerson("Calentamiento B");
+  let done = false;
   try {
     await admin.from("sessions").insert({
       teacher_id: teacher.id,
@@ -21,7 +22,6 @@ export default async function globalSetup(): Promise<void> {
     const { data: conversation } = await admin.from("conversations").select("id").eq("user_a", teacher.id < learner.id ? teacher.id : learner.id).single();
     if (!conversation) throw new Error("No se abrió la conversación de calentamiento.");
 
-    let done = false;
     const received = new Promise<void>((resolve) => {
       admin
         .channel("calentamiento")
