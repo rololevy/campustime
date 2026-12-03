@@ -10,6 +10,7 @@ import { getMyCredits } from "@/server/credits";
 import { signOut } from "../../(auth)/ingresar/actions";
 
 import { DeleteAccount } from "./_components/delete-account";
+import { InstallApp } from "./_components/install-app";
 
 export const metadata: Metadata = {
   title: "Tu cuenta",
@@ -74,6 +75,14 @@ async function Account() {
         <a href="/api/mis-datos" download className={button}>
           Descargar (JSON)
         </a>
+      </section>
+
+      <section aria-labelledby="app" className={section}>
+        <h2 id="app" className="font-semibold">
+          {siteConfig.name} en tu celular
+        </h2>
+        <p className="text-sm text-muted">Instalala para abrirla desde la pantalla de inicio, como cualquier app.</p>
+        <InstallApp />
       </section>
 
       <section aria-labelledby="sesion" className={section}>

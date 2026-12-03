@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  // iPhone: al agregarla a la pantalla de inicio se abre como app, sin la barra de Safari.
+  appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: siteConfig.locale,

@@ -156,3 +156,18 @@ La próxima vez que entre a `/admin` va a configurar la app de nuevo.
   - en el proyecto de Sentry, activar "Prevent Storing of IP Addresses".
 - **Qué se registra:** errores no manejados y, con `reportError`, los que se manejan pero alguien tiene que mirar (emails que no salieron, fallas al borrar una cuenta). Los errores esperables de las personas (por ejemplo, un horario superpuesto) no se mandan.
 - **Configuración:** sin `NEXT_PUBLIC_SENTRY_DSN` queda apagado (local, tests, Docker). Los source maps se suben en el build de Vercel con `SENTRY_AUTH_TOKEN` y se borran del sitio publicado. Los eventos del navegador pasan por `/monitoreo` para que no los frenen los bloqueadores de anuncios.
+
+**Problema conocido (diciembre de 2026): los stack traces se ven compilados.**
+
+Los source maps se suben bien y los `debugId` coinciden. El problema es que, en el build de Vercel, el paso de subida de `@sentry/nextjs` 11.15 agrega su propia línea de identificación al principio de cada archivo, encima de la que ya pone Turbopack, y no corrige los source maps (que son *index maps* con secciones). El código queda corrido una línea y Sentry no lo encuentra.
+
+Según el SDK, con Next 16 no debería inyectar (`usesNativeDebugIds`). En un build local no pasa, y la variable `TURBOPACK` vale `auto` en los dos entornos.
+
+Los errores igual llegan con el archivo, la URL y la versión. Se vuelve a probar con los botones de `/admin` cuando se actualice el SDK.
+
+## 10. App instalable (PWA) (2026-12-03)
+
+- **Manifiesto** (`src/app/manifest.ts`): abre en `/inicio`, en modo `standalone`, con accesos directos a Buscar, Sesiones y Mensajes.
+- **Íconos:** normales, *maskable* para Android e `apple-icon` para iPhone, generados con `node scripts/generate-icons.mjs` a partir del logo.
+- **Sin service worker:** hoy no hace falta para instalarla, y así evitamos servir páginas viejas en caché. Se va a sumar con las notificaciones push (Fase 6).
+- **"Cuenta" → "CampusTime en tu celular":** botón de instalar en Chrome, Edge y Android, y los pasos para hacerlo en Safari de iPhone.
