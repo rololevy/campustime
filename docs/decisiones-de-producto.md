@@ -144,3 +144,15 @@ La próxima vez que entre a `/admin` va a configurar la app de nuevo.
 - **Cada noche:** backup de producción, con un simulacro de restauración automático en el mismo workflow. Se cifra con age, con la clave privada fuera de GitHub y de R2, y se guarda en Cloudflare R2 durante 30 días.
 - **Detalle y procedimiento de restauración:** en `docs/backups.md`.
 - **Política de privacidad:** pasa a la versión `2026-12-02`, que agrega los backups en R2 (Estados Unidos) y su retención de 30 días. Hay que aceptarla de nuevo. La versión anterior figuraba con fecha 2026-12-06 por error.
+
+## 9. Monitoreo de errores (2026-12-02)
+
+- **Sentry** (plan gratuito, región UE), con el SDK `@sentry/nextjs` en el cliente, el servidor y edge, más `onRequestError` y pantallas de error (`(app)/error.tsx` y `global-error.tsx`).
+- **Privacidad:**
+  - `sendDefaultPii: false`;
+  - `beforeSend` (`src/lib/observability/scrub.ts`) quita emails de cualquier texto, cookies, cuerpos de requests, headers salvo el user-agent, y códigos o tokens de las URLs;
+  - de la persona solo queda el id;
+  - sin Session Replay;
+  - en el proyecto de Sentry, activar "Prevent Storing of IP Addresses".
+- **Qué se registra:** errores no manejados y, con `reportError`, los que se manejan pero alguien tiene que mirar (emails que no salieron, fallas al borrar una cuenta). Los errores esperables de las personas (por ejemplo, un horario superpuesto) no se mandan.
+- **Configuración:** sin `NEXT_PUBLIC_SENTRY_DSN` queda apagado (local, tests, Docker). Los source maps se suben en el build de Vercel con `SENTRY_AUTH_TOKEN` y se borran del sitio publicado. Los eventos del navegador pasan por `/monitoreo` para que no los frenen los bloqueadores de anuncios.

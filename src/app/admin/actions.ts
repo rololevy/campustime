@@ -1,11 +1,13 @@
 "use server";
 
+import * as Sentry from "@sentry/nextjs";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 
 import { domainDecisionSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
-import { approveDomain, listReports, rejectDomain, resolveReport, setSuspended, settleDispute } from "@/server/admin";
+import { approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute } from "@/server/admin";
+import { getSessionAal } from "@/server/mfa";
 import { getSessionUserId } from "@/server/auth";
 import { notifyDisputeSettled, notifyDomainApproved, notifySuspension } from "@/server/session-notifications";
 
@@ -87,4 +89,17 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
   const result = await rejectDomain(input.domain, input.note);
   if (!result.ok) return { status: "error", message: result.message };
   redirect(`/admin/dominios?rechazado=${encodeURIComponent(input.domain)}`);
+}
+
+/** Manda un error de prueba a Sentry para comprobar que el monitoreo funciona (solo el equipo). */
+export async function sentryTestAction(): Promise<ActionState> {
+  if (!(await getSessionUserId()) || !(await getMyStaffRole()) || (await getSessionAal()) !== "aal2") {
+    return { status: "error", message: "No tenés permiso para hacer esto." };
+  }
+  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return { status: "error", message: "Sentry no está configurado en este entorno." };
+  const eventId = Sentry.captureException(new Error("Prueba de monitoreo enviada desde /admin"), { tags: { area: "prueba" } });
+  const delivered = await Sentry.flush(5000);
+  return delivered
+    ? { status: "success", message: `Enviado. Buscalo en Sentry con el id ${eventId}.` }
+    : { status: "error", message: "No se pudo confirmar el envío a Sentry." };
 }

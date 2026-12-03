@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { formatCredits } from "@/lib/credits";
 import { getOverview, requireStaff } from "@/server/admin";
 
+import { SentryTest } from "./_components/decision-forms";
+
 export const metadata: Metadata = { title: "Resumen" };
 
 const number = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
@@ -94,6 +96,14 @@ async function Overview() {
           </dl>
         </section>
       ))}
+
+      <section aria-labelledby="monitoreo" className="space-y-3">
+        <h2 id="monitoreo" className="font-semibold">
+          Monitoreo de errores
+        </h2>
+        <p className="text-sm text-muted">Manda un error de prueba a Sentry para comprobar que los avisos llegan.</p>
+        <SentryTest />
+      </section>
     </div>
   );
 }

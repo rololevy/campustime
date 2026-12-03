@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 // Cabeceras de seguridad para todas las rutas. La CSP completa (script-src con
@@ -34,4 +35,16 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry: sube los source maps en el build (si hay SENTRY_AUTH_TOKEN) para ver
+// los errores con el código original, y los borra del sitio publicado.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+  // Los eventos del navegador pasan por el propio sitio: los bloqueadores de anuncios no los frenan.
+  tunnelRoute: "/monitoreo",
+});

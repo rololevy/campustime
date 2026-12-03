@@ -3,7 +3,7 @@
 import { useActionState, useId, useState } from "react";
 
 import type { ActionState } from "../../(app)/inicio/actions";
-import { domainDecisionAction, resolveReportAction, setSuspensionAction, settleDisputeAction } from "../actions";
+import { domainDecisionAction, resolveReportAction, sentryTestAction, setSuspensionAction, settleDisputeAction } from "../actions";
 
 const idle: ActionState = { status: "idle" };
 const field =
@@ -173,6 +173,19 @@ export function DomainDecision({ domain, institutions }: { domain: string; insti
       <p className="text-xs text-muted">
         Si la universidad todavía no está en la lista, hay que cargarla primero desde Supabase (en un PR con migración).
       </p>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Botón para mandar un error de prueba al monitoreo. */
+export function SentryTest() {
+  const [state, action, pending] = useActionState(sentryTestAction, idle);
+  return (
+    <form action={action} className="space-y-2">
+      <button type="submit" disabled={pending} className={secondary}>
+        Mandar un error de prueba
+      </button>
       <Feedback state={state} />
     </form>
   );
