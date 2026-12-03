@@ -181,7 +181,7 @@ export function ChatRoom({ conversationId, other, canWrite, messages, nowMs, rea
               rows={1}
               maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Escribí un mensaje…"
-              className="field-sizing-content block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
+              className="field-sizing-content block max-h-40 min-h-11 w-full resize-none rounded-2xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground shadow-xs placeholder:text-muted focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
             />
             <button
               type="submit"

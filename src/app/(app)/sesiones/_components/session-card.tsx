@@ -113,7 +113,7 @@ export function SessionCard({ session, stage, conversationId, myRating, canRate 
       {myRating ? (
         <p className="text-sm">
           <span className="text-muted">Tu calificación: </span>
-          <span className="text-accent" aria-hidden="true">
+          <span className="text-star" aria-hidden="true">
             {"★".repeat(myRating)}
           </span>
           <span className="text-border" aria-hidden="true">

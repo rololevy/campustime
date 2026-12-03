@@ -171,3 +171,59 @@ Los errores igual llegan con el archivo, la URL y la versión. Se vuelve a proba
 - **Íconos:** normales, *maskable* para Android e `apple-icon` para iPhone, generados con `node scripts/generate-icons.mjs` a partir del logo.
 - **Sin service worker:** hoy no hace falta para instalarla, y así evitamos servir páginas viejas en caché. Se va a sumar con las notificaciones push (Fase 6).
 - **"Cuenta" → "CampusTime en tu celular":** botón de instalar en Chrome, Edge y Android, y los pasos para hacerlo en Safari de iPhone.
+
+## 11. Auditoría previa a la beta (2026-12-03)
+
+### Advisors de Supabase (seguridad y rendimiento)
+
+Los corrimos sobre producción y staging (`supabase db advisors`).
+
+- **38 avisos de "función SECURITY DEFINER que puede ejecutar `authenticated`"**: son intencionales. Así está diseñada la app: los cambios de créditos, sesiones, chat y moderación pasan solo por funciones que validan antes de escribir. Revisamos una por una que las 38 identifican a la persona: 27 con `auth.uid()` y 11 del equipo con `private.require_staff` (rol + verificación en dos pasos).
+- **4 tablas con RLS y sin políticas** (`audit_log`, `reports`, `staff_roles`, `waitlist_entries`): también intencional. Sin políticas nadie las lee ni las escribe directo; solo a través de las funciones.
+- **2 claves foráneas sin índice** (`audit_log.actor_id`, `reviews.reviewer_id`): corregido en `20261207120000_advisor_indexes.sql`.
+- **Protección contra contraseñas filtradas**: no aplica, porque no hay contraseñas (y es una función del plan Pro).
+- **Índices sin uso**: es normal con pocos datos. Se revisan después de la beta.
+
+### Accesibilidad (axe, WCAG 2.1 A y AA)
+
+`e2e/accesibilidad.spec.ts` corre axe en cada PR sobre:
+
+- las páginas públicas;
+- las de la app con datos (una clase pedida, el chat y el historial);
+- los diálogos abiertos (reportar, bloquear, borrar la cuenta);
+- el panel del equipo, después de la verificación en dos pasos.
+
+Revisa cada pantalla en modo claro y oscuro. Falla ante problemas serios o críticos.
+
+Qué corregimos:
+
+- **Verde de "éxito"** más oscuro (`#166534`): el cartel de la portada daba 4,38:1 y hace falta 4,5:1.
+- **Textos de ejemplo de los campos** (placeholders): pasan al gris `muted` completo, porque daban 3,4:1.
+- **Botones rojos en modo oscuro**: ahora llevan texto oscuro (`--danger-foreground`). Con texto blanco sobre el rojo claro daban 2,77:1.
+- **Estrellas de las calificaciones**: un ámbar más oscuro en modo claro (`--star`, 3,2:1; antes 2,15:1). Para gráficos alcanza con 3:1.
+- **Link "Ver perfil"**: su nombre accesible ahora contiene el texto visible (WCAG 2.5.3). Así funciona con control por voz.
+
+### Lighthouse (perfil de celular)
+
+Lighthouse 13.6.
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| `/` (producción, 3 corridas) | 92–99 | 96 → 100 con el verde corregido | 100 | 100 |
+| `/ingresar`, `/privacidad` (producción) | 94 | 100 | 100 | 63* / 100 |
+| `/buscar`, `/sesiones`, `/historial` (con sesión) | 97–100 | 100 | 100 | — |
+| `/inicio`, `/personas/…`, `/mensajes/…`, `/cuenta` (con sesión) | 84–88 | 100 | 100 | — |
+
+\* `noindex` a propósito: el ingreso y las páginas privadas no se indexan.
+
+**Las páginas con sesión** se midieron con un build de producción local contra staging y personas descartables. Las de 84–88 tienen como elemento más grande algo que llega por *streaming*, cuando terminan las consultas a la base. Desde una máquina local cada consulta va hasta São Paulo, y el servidor tarda 200–450 ms en completar la respuesta. En producción la app corre en Vercel `gru1`, al lado de la base.
+
+Con throttling real (devtools), en esas páginas:
+
+- **LCP: 1,7–2,1 s**, dentro del rango "bueno" (menos de 2,5 s).
+- **Bloqueo por JavaScript: 420–650 ms**, sobre todo la hidratación de React con la CPU 4 veces más lenta. Esto es lo que queda por mejorar.
+
+Durante la beta hay que medir en producción con cuentas reales. Si no alcanza, estos son los primeros candidatos:
+
+- Sacar del `Suspense` los textos fijos. En `/cuenta` y en el chat, el elemento más grande es texto fijo.
+- Que el cliente de Supabase (unos 70 KB) se baje solo en el chat. Hoy se precarga desde los links al chat de los perfiles y de Sesiones.

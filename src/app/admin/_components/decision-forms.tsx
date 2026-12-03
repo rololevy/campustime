@@ -14,7 +14,7 @@ const primary =
 const secondary =
   "inline-flex h-9 items-center justify-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
 const danger =
-  "inline-flex h-9 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
+  "inline-flex h-9 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
 
 function Feedback({ state }: { state: ActionState }) {
   if (state.status === "error") {

@@ -57,7 +57,7 @@ export function DeleteAccount({ balance }: { balance: string | null }) {
         <button
           type="submit"
           disabled={pending || text.trim().toUpperCase() !== CONFIRMATION}
-          className="inline-flex h-10 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:opacity-90 disabled:opacity-50"
         >
           {pending ? "Borrando…" : "Borrar mi cuenta para siempre"}
         </button>
