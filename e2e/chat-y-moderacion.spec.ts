@@ -22,6 +22,8 @@ test("el chat entrega los mensajes en tiempo real", async ({ browser }) => {
   await teacher.goto(`/mensajes/${conversation?.id}`);
   await learner.goto(`/mensajes/${conversation?.id}`);
   await expect(teacher.getByText("Todavía no se escribieron")).toBeVisible();
+  // Esperar a que la suscripción de Teo esté activa: si no, el mensaje llegaría por el refresco de respaldo.
+  await expect(teacher.locator('[data-realtime="conectado"]')).toBeVisible({ timeout: 30_000 });
 
   await learner.getByLabel("Tu mensaje").fill("Hola Teo, ¿vemos listas? https://example.com/guia");
   await learner.getByLabel("Tu mensaje").press("Enter");
