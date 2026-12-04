@@ -18,6 +18,23 @@ import {
 } from "../actions";
 
 const idle: ActionState = { status: "idle" };
+
+/**
+ * Después de cada acción, React 19 resetea el formulario a sus valores
+ * iniciales y los campos controlados (radios, selects) quedan mostrando algo
+ * distinto del estado. Cambiar la clave del <form> lo vuelve a armar con el
+ * estado actual. Además, los valores críticos viajan en campos ocultos tomados
+ * del estado: lo que se manda es siempre lo que dice la confirmación.
+ */
+function useFormKey(state: ActionState): number {
+  const [seen, setSeen] = useState(state);
+  const [key, setKey] = useState(0);
+  if (state !== seen) {
+    setSeen(state);
+    setKey((value) => value + 1);
+  }
+  return key;
+}
 const field =
   "block w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground shadow-xs focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40";
 const primary =
@@ -139,19 +156,21 @@ type Institution = { id: string; name: string; campuses: { id: string; name: str
 /** Aprobar un dominio (eligiendo universidad y sede) o rechazarlo. */
 export function DomainDecision({ domain, institutions }: { domain: string; institutions: Institution[] }) {
   const [state, action, pending] = useActionState(domainDecisionAction, idle);
+  const formKey = useFormKey(state);
   const [institutionId, setInstitutionId] = useState("");
   const campuses = institutions.find((i) => i.id === institutionId)?.campuses ?? [];
   const ids = { institution: useId(), campus: useId() };
 
   return (
-    <form action={action} className="space-y-3">
+    <form key={formKey} action={action} className="space-y-3">
       <input type="hidden" name="domain" value={domain} />
+      <input type="hidden" name="institutionId" value={institutionId} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <label htmlFor={ids.institution} className="block text-xs font-medium text-muted">
             Universidad
           </label>
-          <select id={ids.institution} name="institutionId" value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} className={field}>
+          <select id={ids.institution} value={institutionId} onChange={(e) => setInstitutionId(e.target.value)} className={field}>
             <option value="">Elegí…</option>
             {institutions.map((institution) => (
               <option key={institution.id} value={institution.id}>
@@ -227,6 +246,7 @@ export function SentryTest() {
 /** Una tanda de invitaciones a la lista de espera. Pide confirmación: salen emails de verdad. */
 export function InviteWave({ max, universities }: { max: number; universities: { id: string; name: string; pending: number }[] }) {
   const [state, action, pending] = useActionState(inviteWaitlistAction, idle);
+  const formKey = useFormKey(state);
   const [confirm, setConfirm] = useState(false);
   const [count, setCount] = useState(Math.min(max, 50));
   const [institutionId, setInstitutionId] = useState("");
@@ -235,7 +255,8 @@ export function InviteWave({ max, universities }: { max: number; universities: {
   const chosen = universities.find((u) => u.id === institutionId);
 
   return (
-    <form action={action} className="space-y-3">
+    <form key={formKey} action={action} className="space-y-3">
+      <input type="hidden" name="institutionId" value={institutionId} />
       <div className="grid gap-3 sm:grid-cols-[9rem_1fr]">
         <div className="space-y-1">
           <label htmlFor={countId} className="block text-sm font-medium">
@@ -270,7 +291,6 @@ export function InviteWave({ max, universities }: { max: number; universities: {
           </label>
           <select
             id={universityId}
-            name="institutionId"
             value={institutionId}
             onChange={(event) => {
               setInstitutionId(event.target.value);
@@ -362,6 +382,7 @@ export function FeedbackDecision({ id, status, canReply }: { id: string; status:
  */
 export function CreditAdjustment({ userId, name, availableMinutes }: { userId: string; name: string; availableMinutes: number }) {
   const [state, action, pending] = useActionState(adjustCreditsAction, idle);
+  const formKey = useFormKey(state);
   const [confirm, setConfirm] = useState(false);
   const [direction, setDirection] = useState<"add" | "remove">("add");
   const [credits, setCredits] = useState("1");
@@ -383,6 +404,7 @@ export function CreditAdjustment({ userId, name, availableMinutes }: { userId: s
 
   return (
     <form
+      key={formKey}
       action={action}
       onSubmit={(event) => {
         if (!confirm) {
@@ -393,6 +415,7 @@ export function CreditAdjustment({ userId, name, availableMinutes }: { userId: s
       className="space-y-3"
     >
       <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="direction" value={direction} />
       <fieldset className="space-y-1">
         <legend className="text-sm font-medium">Qué hacer</legend>
         <div className="flex flex-wrap gap-2">
@@ -408,7 +431,7 @@ export function CreditAdjustment({ userId, name, availableMinutes }: { userId: s
             >
               <input
                 type="radio"
-                name="direction"
+                name="direction-choice"
                 value={value}
                 checked={direction === value}
                 onChange={() => {
