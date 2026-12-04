@@ -4,7 +4,7 @@ import * as Sentry from "@sentry/nextjs";
 import { useActionState, useId, useState, useTransition } from "react";
 
 import type { ActionState } from "../../(app)/inicio/actions";
-import { domainDecisionAction, resolveReportAction, sentryTestAction, setSuspensionAction, settleDisputeAction } from "../actions";
+import { domainDecisionAction, inviteWaitlistAction, resolveReportAction, sentryTestAction, setSuspensionAction, settleDisputeAction } from "../actions";
 
 const idle: ActionState = { status: "idle" };
 const field =
@@ -210,5 +210,93 @@ export function SentryTest() {
       <Feedback state={state} />
       <Feedback state={browserState} />
     </div>
+  );
+}
+
+/** Una tanda de invitaciones a la lista de espera. Pide confirmación: salen emails de verdad. */
+export function InviteWave({ max, universities }: { max: number; universities: { id: string; name: string; pending: number }[] }) {
+  const [state, action, pending] = useActionState(inviteWaitlistAction, idle);
+  const [confirm, setConfirm] = useState(false);
+  const [count, setCount] = useState(Math.min(max, 50));
+  const [institutionId, setInstitutionId] = useState("");
+  const countId = useId();
+  const universityId = useId();
+  const chosen = universities.find((u) => u.id === institutionId);
+
+  return (
+    <form action={action} className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-[9rem_1fr]">
+        <div className="space-y-1">
+          <label htmlFor={countId} className="block text-sm font-medium">
+            Cuántas
+          </label>
+          <input
+            id={countId}
+            name="count"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={Math.max(max, 1)}
+            required
+            value={count}
+            onChange={(event) => {
+              setCount(Number(event.target.value));
+              setConfirm(false);
+            }}
+            // Enter no manda: pasa por la confirmación.
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                setConfirm(true);
+              }
+            }}
+            className={field}
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={universityId} className="block text-sm font-medium">
+            De qué universidad
+          </label>
+          <select
+            id={universityId}
+            name="institutionId"
+            value={institutionId}
+            onChange={(event) => {
+              setInstitutionId(event.target.value);
+              setConfirm(false);
+            }}
+            className={field}
+          >
+            <option value="">Todas, por orden de inscripción</option>
+            {universities.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name} ({u.pending} por invitar)
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {confirm ? (
+        <div className="space-y-2 rounded-xl border border-primary/40 p-3 text-sm">
+          <p>
+            ¿Mandar {count} {count === 1 ? "invitación" : "invitaciones"}
+            {chosen ? ` a gente de ${chosen.name}` : ""}? Salen emails de verdad y no se puede deshacer.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" disabled={pending} className={primary}>
+              {pending ? "Mandando…" : "Sí, mandar"}
+            </button>
+            <button type="button" onClick={() => setConfirm(false)} disabled={pending} className={secondary}>
+              No
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirm(true)} disabled={max === 0 || count < 1} className={primary}>
+          Mandar invitaciones…
+        </button>
+      )}
+      <Feedback state={state} />
+    </form>
   );
 }

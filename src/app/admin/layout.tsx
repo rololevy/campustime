@@ -19,9 +19,15 @@ async function AdminNav() {
   if (!role) return null;
   const links = [
     { href: "/admin", label: "Resumen" },
+    { href: "/admin/metricas", label: "Métricas" },
     { href: "/admin/reportes", label: "Reportes" },
     { href: "/admin/disputas", label: "Disputas" },
-    ...(role === "admin" ? [{ href: "/admin/dominios", label: "Dominios" }] : []),
+    ...(role === "admin"
+      ? [
+          { href: "/admin/dominios", label: "Dominios" },
+          { href: "/admin/lista-de-espera", label: "Lista de espera" },
+        ]
+      : []),
     { href: "/admin/registro", label: "Registro" },
   ];
   return (

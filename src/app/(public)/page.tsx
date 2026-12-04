@@ -33,7 +33,7 @@ function Hero() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm font-medium text-muted">
             <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-            Beta en la UTN · Abierto a todas las universidades
+            {siteConfig.betaOpen ? "Beta abierta" : "Beta 2027"} · Para todas las universidades
           </p>
           <h1 className="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
             Enseñá lo que sabés. Aprendé lo que te falta.
@@ -43,8 +43,8 @@ function Hero() {
             un crédito para aprender de otra persona. Sin plata de por medio.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="#sumate" className={primaryButton}>
-              Quiero sumarme
+            <Link href={siteConfig.betaOpen ? "/ingresar" : "#sumate"} className={primaryButton}>
+              {siteConfig.betaOpen ? "Entrar" : "Quiero sumarme"}
             </Link>
             <Link href="#como-funciona" className={secondaryButton}>
               Cómo funciona
@@ -213,8 +213,8 @@ function Universities() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
         <SectionHeading
           eyebrow="Universidades"
-          title="Empieza en la UTN, abierto a todo el país"
-          description="La beta arranca en una facultad regional de la UTN y se abre sede por sede, para que cada comunidad empiece con gente suficiente para enseñar y aprender."
+          title="Para todas las universidades del país"
+          description="Puede sumarse cualquier persona con email de una universidad argentina: estudiantes, docentes y nodocentes. Las clases son virtuales, así que podés aprender con gente de otras sedes y universidades."
         />
         <ul className="space-y-4">
           <li className="rounded-2xl border border-border bg-background p-6">
@@ -237,12 +237,29 @@ function Universities() {
 }
 
 function Join() {
+  if (siteConfig.betaOpen) {
+    return (
+      <section id="sumate" className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+        <SectionHeading
+          eyebrow="Beta abierta"
+          title="Ya podés entrar"
+          description="Entrá con tu email o con Google, verificá tu email institucional y recibí créditos de bienvenida para tus primeras clases."
+          align="center"
+        />
+        <div className="mt-8 flex justify-center">
+          <Link href="/ingresar" className={primaryButton}>
+            Entrar a {siteConfig.name}
+          </Link>
+        </div>
+      </section>
+    );
+  }
   return (
     <section id="sumate" className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
       <SectionHeading
         eyebrow="Lista de espera"
         title="Sumate antes del lanzamiento"
-        description="Anotate y contanos qué podés enseñar y qué querés aprender. Con eso armamos el catálogo inicial y decidimos qué sedes abrir primero."
+        description="Anotate y contanos qué podés enseñar y qué querés aprender. Con eso armamos el catálogo inicial y te avisamos por mail cuando abramos."
         align="center"
       />
       <div className="mt-10">
@@ -263,9 +280,12 @@ const FAQ = [
       "Casi todo el mundo sabe algo que a otra persona le sirve. Igual, arrancás con créditos de bienvenida y podés recibir donaciones de la comunidad.",
   },
   {
-    question: "Mi universidad no aparece, ¿puedo anotarme?",
-    answer:
-      "Sí. Anotate con el nombre de tu universidad y la sumamos registrando sus dominios de email. Si además quiere participar de forma oficial, puede tener sus propios moderadores.",
+    question: "Mi universidad no aparece, ¿puedo sumarme?",
+    answer: `Sí. ${
+      siteConfig.betaOpen
+        ? "Entrá y verificá tu email institucional: si el dominio todavía no está registrado, nos pedís que sumemos tu universidad y te avisamos cuando esté."
+        : "Anotate con el nombre de tu universidad y la sumamos registrando sus dominios de email."
+    } Si además quiere participar de forma oficial, puede tener sus propios moderadores.`,
   },
   {
     question: "¿Las sesiones son presenciales o virtuales?",
@@ -279,13 +299,15 @@ const FAQ = [
   },
   {
     question: "¿Cuándo arranca?",
-    answer:
-      "La beta está planeada para el primer cuatrimestre de 2027. Si te anotás, te avisamos cuando abramos en tu sede.",
+    answer: siteConfig.betaOpen
+      ? "Ya arrancó: entrá cuando quieras."
+      : "La beta abre en el primer cuatrimestre de 2027, para todas las universidades a la vez. Si te anotás, te avisamos por mail.",
   },
   {
     question: "¿Qué hacen con mis datos?",
-    answer:
-      "Solo usamos lo necesario para avisarte del lanzamiento y planificar la apertura. No los vendemos ni los usamos para publicidad.",
+    answer: `Solo usamos lo necesario para ${
+      siteConfig.betaOpen ? "que funcione el intercambio" : "avisarte del lanzamiento y planificar la apertura"
+    }. No los vendemos ni los usamos para publicidad.`,
     link: { href: "/privacidad", label: "Leé la política de privacidad" },
   },
 ];

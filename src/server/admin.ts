@@ -3,6 +3,7 @@ import "server-only";
 import { notFound, redirect } from "next/navigation";
 
 import { adminErrorMessage, type StaffRole } from "@/lib/admin";
+import type { BetaMetrics } from "@/lib/beta-metrics";
 import type { ReportContext, ReportReason } from "@/lib/moderation";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -77,6 +78,35 @@ export async function getOverview(): Promise<Overview | null> {
   const result = await rpc<Overview>("admin_overview");
   return result.ok ? result.value : null;
 }
+
+export async function getBetaMetrics(): Promise<BetaMetrics | null> {
+  const result = await rpc<BetaMetrics>("admin_beta_metrics");
+  return result.ok ? result.value : null;
+}
+
+// --- Lista de espera --------------------------------------------------------------
+
+export type WaitlistSummary = {
+  total: number;
+  invited: number;
+  members: number;
+  pending: number;
+  daily_limit: number;
+  remaining_today: number;
+  by_university: { institution_id: string | null; university: string; total: number; pending: number; invited: number; members: number }[];
+};
+
+export async function getWaitlistSummary(): Promise<WaitlistSummary | null> {
+  const result = await rpc<WaitlistSummary>("admin_waitlist_summary");
+  return result.ok ? result.value : null;
+}
+
+export type WaitlistInvite = { id: string; email: string; wants_to_teach: string | null; wants_to_learn: string | null };
+
+export const claimWaitlistInvites = (limit: number, institutionId?: string) =>
+  rpc<WaitlistInvite[]>("admin_claim_waitlist_invites", { p_limit: limit, p_institution_id: institutionId ?? null });
+
+export const releaseWaitlistInvites = (ids: string[]) => rpc<number>("admin_release_waitlist_invites", { p_ids: ids });
 
 // --- Reportes y suspensiones ------------------------------------------------------
 

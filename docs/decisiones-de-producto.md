@@ -227,3 +227,39 @@ Durante la beta hay que medir en producción con cuentas reales. Si no alcanza, 
 
 - Sacar del `Suspense` los textos fijos. En `/cuenta` y en el chat, el elemento más grande es texto fijo.
 - Que el cliente de Supabase (unos 70 KB) se baje solo en el chat. Hoy se precarga desde los links al chat de los perfiles y de Sesiones.
+
+## 12. Beta abierta, invitaciones y métricas (2026-12-08)
+
+**Beta abierta.** Puede entrar cualquier persona con email de una universidad argentina, sin carrera ni sede piloto. Las universidades sin dominio registrado se suman con "Sumá tu universidad".
+
+**Portada.** `siteConfig.betaOpen` (en `src/config/site.ts`) cambia la portada:
+
+- `false`: invita a la lista de espera.
+- `true`: invita a entrar.
+
+La app funciona igual en los dos casos.
+
+**Invitaciones** (`/admin/lista-de-espera`, solo admin):
+
+- Se invita por tandas y por orden de inscripción, a todas o a las de una universidad.
+- A quien ya tiene cuenta (por el email con el que entra o por un email institucional verificado) no se le escribe.
+- **Tope:** 100 invitaciones cada 24 horas (`waitlist_invites_per_day`), porque el cupo diario de Brevo (300) es compartido con los códigos de ingreso y los avisos.
+- Si un email no sale, la persona vuelve a quedar pendiente y el error queda en Sentry.
+- Cada tanda queda en el registro.
+- El email es uno solo y muestra lo que la persona contó que quería enseñar o aprender.
+
+**Métricas** (`/admin/metricas`, todo el equipo; solo números agregados):
+
+| Objetivo | Cómo se mide | Meta |
+|---|---|---|
+| Activación | Personas acreditadas con al menos una habilidad publicada | ≥ 60 % |
+| Una clase en los primeros 30 días | De quienes se acreditaron hace 30 días o más, cuántas completaron una clase (dada o recibida) en sus primeros 30 días | ≥ 30 % |
+| Pedidos que terminan en clase | Completados sobre pedidos cerrados (completados, rechazados, cancelados, vencidos o devueltos en una disputa) | ≥ 50 % |
+| Primera respuesta | Mediana entre el pedido y la respuesta de quien enseña. Cuentan los pedidos vencidos y los que llevan más de 24 h sin respuesta; los que se cancelaron antes de recibir respuesta, no | < 24 h |
+
+Criterios de cálculo:
+
+- Solo cuentan las personas acreditadas y no suspendidas.
+- La fecha de acreditación es la del bono de bienvenida.
+- Con menos de 5 casos se muestra el número, pero no se evalúa.
+- Además hay una tabla semana a semana (8 semanas, hora de Argentina) y otra por universidad.

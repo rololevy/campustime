@@ -29,12 +29,11 @@ export function WaitlistForm() {
       <div role="status" className="rounded-2xl border border-success/30 bg-background p-6 sm:p-8">
         <p className="text-lg font-semibold">¡Listo, ya estás en la lista!</p>
         <p className="mt-2 text-muted">
-          Te vamos a escribir cuando abramos en tu facultad. Si tu email ya estaba anotado, no tenés que hacer
-          nada más.
+          Te vamos a escribir cuando abramos. Si tu email ya estaba anotado, no tenés que hacer nada más.
         </p>
         <p className="mt-4 text-sm text-muted">
-          ¿Conocés a alguien que podría enseñar o aprender? Pasale el link: cuanta más gente haya en tu sede,
-          antes abrimos.
+          ¿Conocés a alguien que podría enseñar o aprender? Pasale el link: cuanta más gente se sume, más clases
+          va a haber desde el primer día.
         </p>
       </div>
     );

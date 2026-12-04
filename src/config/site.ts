@@ -26,4 +26,10 @@ export const siteConfig = {
   legalVersion: "2026-12-02",
   /** Versión de la política que se registra en la lista de espera. */
   privacyPolicyVersion: "2026-12-02",
+  /**
+   * Beta abierta: la portada invita a entrar en vez de anotarse en la lista de
+   * espera. La app funciona igual en los dos casos; esto cambia solo la portada.
+   * Al abrir, avisá a la lista de espera desde /admin/lista-de-espera.
+   */
+  betaOpen: false as boolean,
 } as const;
