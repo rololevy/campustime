@@ -28,7 +28,7 @@ test("el panel ajusta créditos con motivo y la persona lo ve en su historial", 
   const account = page.locator("section[aria-labelledby=cuenta]");
   await expect(account.getByRole("heading", { name: "Lu Ajuste" })).toBeVisible();
 
-  await account.getByLabel("Créditos").fill("1.5");
+  await account.getByLabel("Créditos", { exact: true }).fill("1.5");
   await account.getByLabel(/Motivo/).fill("Clase del martes que no se registró");
   await account.getByRole("button", { name: "Ajustar…" }).click();
   await expect(account.getByText("¿Sumar 1,5 créditos a Lu Ajuste?")).toBeVisible();
@@ -38,7 +38,7 @@ test("el panel ajusta créditos con motivo y la persona lo ve en su historial", 
 
   // No se puede quitar más de lo disponible.
   await account.getByLabel("Quitar créditos").check();
-  await account.getByLabel("Créditos").fill("10");
+  await account.getByLabel("Créditos", { exact: true }).fill("10");
   await account.getByLabel(/Motivo/).fill("Prueba de quitar de más");
   await account.getByRole("button", { name: "Ajustar…" }).click();
   await expect(account.getByText("Tiene menos disponible que eso")).toBeVisible();
