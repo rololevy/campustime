@@ -9,6 +9,7 @@ import {
   reportModerationEmail,
   sessionEmail,
   suspensionEmail,
+  waitlistInvitationEmail,
   type SessionEvent,
 } from "./session-templates";
 
@@ -95,5 +96,16 @@ describe("accountDeletedEmail", () => {
     const email = accountDeletedEmail("x@example.com");
     expect(email.subject).toBe("Borramos tu cuenta de CampusTime");
     expect(email.text).toContain("fondo solidario");
+  });
+});
+
+describe("waitlistInvitationEmail", () => {
+  it("lleva al ingreso y muestra lo que la persona contó, escapado", () => {
+    const email = waitlistInvitationEmail({ to: "lu@example.com", wantsToTeach: "Guitarra <b>criolla</b>", wantsToLearn: null });
+    expect(email.subject).toBe("Ya podés entrar a CampusTime");
+    expect(email.text).toContain("/ingresar");
+    expect(email.text).toContain('Nos contaste que podés enseñar: "Guitarra <b>criolla</b>"');
+    expect(email.html).toContain("Guitarra &lt;b&gt;criolla&lt;/b&gt;");
+    expect(email.text).not.toContain("querés aprender");
   });
 });

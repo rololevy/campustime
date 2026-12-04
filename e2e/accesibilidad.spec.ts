@@ -112,7 +112,10 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
 
 test("panel del equipo", async ({ browser }) => {
   const mod = await createPerson("Mora Accesible");
-  await admin.rpc("grant_staff_role", { p_user_id: mod.id, p_role: "moderator" });
+  await admin.rpc("grant_staff_role", { p_user_id: mod.id, p_role: "admin" });
+  // Alguien en la lista de espera, para ver la tabla y el formulario de invitaciones.
+  const waiting = `e2e-accesible-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  await admin.from("waitlist_entries").insert({ email: waiting, university_name: "Universidad E2E", consent_version: "2026-12-02" });
   const page = await signIn(browser, mod);
   const problems = await visit(page, "/admin/seguridad");
 
@@ -124,9 +127,12 @@ test("panel del equipo", async ({ browser }) => {
   await page.getByRole("button", { name: "Verificar" }).click();
   await expect(page).toHaveURL(/\/admin$/);
 
-  for (const path of ["/admin", "/admin/reportes", "/admin/disputas", "/admin/dominios", "/admin/registro"]) {
+  for (const path of ["/admin", "/admin/metricas", "/admin/reportes", "/admin/disputas", "/admin/dominios", "/admin/registro", "/admin/lista-de-espera"]) {
     problems.push(...(await visit(page, path)));
   }
+  await page.getByRole("button", { name: "Mandar invitaciones…" }).click();
+  problems.push(...(await analyze(page, "/admin/lista-de-espera: confirmar tanda")));
+  await admin.from("waitlist_entries").delete().eq("email", waiting);
   await admin.from("audit_log").delete().eq("target_id", mod.id);
   expect(problems).toEqual([]);
 });

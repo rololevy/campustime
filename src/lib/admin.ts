@@ -13,6 +13,8 @@ export const ACTION_LABELS: Record<string, string> = {
   dispute_refunded: "Resolvió una disputa devolviendo a quien aprendió",
   domain_approved: "Aprobó un dominio",
   domain_rejected: "Rechazó un dominio",
+  waitlist_invited: "Mandó invitaciones a la lista de espera",
+  waitlist_invites_failed: "Invitaciones que no salieron (volvieron a pendientes)",
 };
 
 export function actionLabel(action: string): string {
@@ -52,7 +54,22 @@ export const domainDecisionSchema = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("reject"), domain: z.string().trim().toLowerCase().min(3), note }),
 ]);
 
+/** Una tanda de invitaciones a la lista de espera (sin universidad: de todas). */
+export const inviteWaveSchema = z.object({
+  count: z.coerce
+    .number({ error: "Indicá cuántas invitaciones mandar." })
+    .int({ error: "Indicá un número entero." })
+    .min(1, { error: "Mandá al menos una invitación." })
+    .max(500, { error: "Como máximo 500 por tanda." }),
+  institutionId: z
+    .uuid()
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+});
+
 const ERRORS: Record<string, string> = {
+  daily_limit: "Ya se usó el cupo de invitaciones de las últimas 24 horas. Probá más tarde.",
+  invalid_amount: "La cantidad no es válida.",
   mfa_required: "Tenés que verificar tu código de la app autenticadora otra vez.",
   forbidden: "No tenés permiso para hacer esto.",
   invalid_state: "Esto ya se resolvió mientras tanto. Recargá la página.",

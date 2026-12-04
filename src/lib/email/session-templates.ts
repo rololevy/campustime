@@ -195,3 +195,24 @@ export function accountDeletedEmail(to: string): Email {
     p(`Si no fuiste vos, escribinos enseguida a ${siteConfig.contactEmail}. Gracias por haber sido parte.`),
   ]);
 }
+
+/** Invitación a quien se anotó en la lista de espera. Lo que contó se muestra escapado. */
+export function waitlistInvitationEmail(data: { to: string; wantsToTeach?: string | null; wantsToLearn?: string | null }): Email {
+  const blocks: Block[] = [
+    p(`Te anotaste en la lista de espera de ${siteConfig.name} y ya podés entrar.`),
+    p(
+      "Entrá con este mismo email (te mandamos un código, sin contraseñas) o con Google. Después verificás tu email institucional y recibís créditos de bienvenida para tus primeras clases.",
+    ),
+  ];
+  if (data.wantsToTeach) {
+    blocks.push(quote("Nos contaste que podés enseñar", data.wantsToTeach), p("Cargalo en tu inicio para que te encuentren."));
+  }
+  if (data.wantsToLearn) {
+    blocks.push(quote("Y que querés aprender", data.wantsToLearn), p("Buscá quién lo enseña y pedí tu primera clase."));
+  }
+  blocks.push(
+    link(`Entrar a ${siteConfig.name}`, `${siteConfig.url}/ingresar`),
+    p("Te escribimos esta única vez porque te anotaste en la lista de espera. Si ya no te interesa, ignorá este mail."),
+  );
+  return build(data.to, `Ya podés entrar a ${siteConfig.name}`, blocks);
+}

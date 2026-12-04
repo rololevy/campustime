@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { siteConfig } from "@/config/site";
+
 import { Logo } from "./logo";
 
 const NAV = [
@@ -23,10 +25,10 @@ export function SiteHeader() {
           ))}
         </nav>
         <Link
-          href="/#sumate"
+          href={siteConfig.betaOpen ? "/ingresar" : "/#sumate"}
           className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Sumate a la beta
+          {siteConfig.betaOpen ? "Entrar" : "Sumate a la beta"}
         </Link>
       </div>
     </header>

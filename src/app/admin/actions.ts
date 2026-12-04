@@ -5,11 +5,12 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 
-import { domainDecisionSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
+import { domainDecisionSchema, inviteWaveSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
 import { approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute } from "@/server/admin";
 import { getSessionAal } from "@/server/mfa";
 import { getSessionUserId } from "@/server/auth";
 import { notifyDisputeSettled, notifyDomainApproved, notifySuspension } from "@/server/session-notifications";
+import { sendWaitlistWave } from "@/server/waitlist";
 
 import type { ActionState } from "../(app)/inicio/actions";
 
@@ -92,6 +93,17 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
 }
 
 /** Manda un error de prueba a Sentry para comprobar que el monitoreo funciona (solo el equipo). */
+/** Manda una tanda de invitaciones a la lista de espera y vuelve con el resultado. */
+export async function inviteWaitlistAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const parsed = inviteWaveSchema.safeParse({ count: formData.get("count"), institutionId: formData.get("institutionId") ?? "" });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
+
+  const result = await sendWaitlistWave(parsed.data.count, parsed.data.institutionId);
+  if (!result.ok) return { status: "error", message: result.message };
+  redirect(`/admin/lista-de-espera?invitadas=${result.sent}&fallaron=${result.failed}`);
+}
+
 export async function sentryTestAction(): Promise<ActionState> {
   if (!(await getSessionUserId()) || !(await getMyStaffRole()) || (await getSessionAal()) !== "aal2") {
     return { status: "error", message: "No tenés permiso para hacer esto." };
