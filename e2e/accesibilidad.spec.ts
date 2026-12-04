@@ -90,8 +90,9 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
     `/mensajes/${conversation?.id}`,
     "/historial",
     "/historial?ver=movimientos",
-    "/cuenta",
     "/comentarios?desde=/inicio",
+    // Último: el paso siguiente abre la confirmación de borrar la cuenta.
+    "/cuenta",
   ]) {
     problems.push(...(await visit(page, path)));
   }
