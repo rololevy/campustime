@@ -8,6 +8,8 @@ test.afterAll(deleteCreatedPeople);
 test("sin sesión, las páginas privadas llevan al ingreso", async ({ page }) => {
   await page.goto("/sesiones");
   await expect(page).toHaveURL(/\/ingresar\?next=%2Fsesiones/);
+  await page.goto("/comentarios");
+  await expect(page).toHaveURL(/\/ingresar\?next=%2Fcomentarios/);
 });
 
 test("ingresa con el código del email y acepta los términos la primera vez", async ({ page }) => {

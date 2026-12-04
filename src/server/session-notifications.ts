@@ -8,6 +8,7 @@ import {
   disputeSettledEmail,
   domainApprovedEmail,
   donationEmail,
+  feedbackReplyEmail,
   reportModerationEmail,
   sessionEmail,
   suspensionEmail,
@@ -183,5 +184,15 @@ export async function notifyDomainApproved(domain: string): Promise<void> {
     }
   } catch (error) {
     reportError("email-dominio", error, { domain });
+  }
+}
+
+/** Le avisa a la persona que el equipo respondió su comentario. */
+export async function notifyFeedbackReply(userId: string, body: string, reply: string): Promise<void> {
+  try {
+    const to = await emailOf(userId);
+    if (to) await sendEmail(feedbackReplyEmail({ to, body, reply }));
+  } catch (error) {
+    reportError("email-comentario", error, { userId });
   }
 }

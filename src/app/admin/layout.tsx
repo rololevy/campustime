@@ -22,6 +22,7 @@ async function AdminNav() {
     { href: "/admin/metricas", label: "Métricas" },
     { href: "/admin/reportes", label: "Reportes" },
     { href: "/admin/disputas", label: "Disputas" },
+    { href: "/admin/comentarios", label: "Comentarios" },
     ...(role === "admin"
       ? [
           { href: "/admin/dominios", label: "Dominios" },

@@ -53,7 +53,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <strong className={strong}>Tu actividad:</strong> clases pedidas y dadas (fecha, duración, mensaje y link de la videollamada), mensajes del
-              chat, reseñas, créditos y sus movimientos, reportes y bloqueos que hagas.
+              chat, reseñas, créditos y sus movimientos, reportes y bloqueos que hagas, y los comentarios que nos mandes sobre la plataforma (con la
+              pantalla desde la que los mandaste).
             </li>
             <li>
               <strong className={strong}>Lista de espera:</strong> si te anotaste antes del lanzamiento, los datos de ese formulario.
@@ -72,6 +73,7 @@ export default function PrivacyPage() {
             <li>Hacer funcionar {siteConfig.name}: acreditarte, sugerirte personas, coordinar clases, el chat y los créditos.</li>
             <li>Cuidar la comunidad: revisar reportes, resolver disputas y evitar fraudes.</li>
             <li>Mandarte emails sobre tu actividad (pedidos, confirmaciones, avisos de moderación). No mandamos publicidad.</li>
+            <li>Leer y responder los comentarios que nos mandás, para mejorar el servicio.</li>
             <li>Estadísticas agregadas, sin identificarte, para mejorar el servicio.</li>
           </ul>
           <p>No vendemos tus datos ni los cedemos a terceros para publicidad.</p>
@@ -91,6 +93,7 @@ export default function PrivacyPage() {
             <li>
               Moderación ve los reportes, con una copia del mensaje o la reseña reportada, y los datos necesarios para resolver disputas. No lee los chats.
             </li>
+            <li>El equipo lee los comentarios que nos mandás, con tu nombre pero sin tu email, y te puede responder por la app y por mail.</li>
             <li>
               Quien opera {siteConfig.name} tiene acceso técnico a la base de datos y lo usa solo para mantenimiento, seguridad o si lo exige la ley.
             </li>
@@ -146,8 +149,8 @@ export default function PrivacyPage() {
               cancelan y los créditos reservados vuelven a cada persona.
             </li>
             <li>
-              Se conservan sin tu identificación: los movimientos de créditos (para que los saldos del resto sigan en orden), los reportes que hiciste y el
-              registro de acciones de moderación.
+              Se conservan sin tu identificación: los movimientos de créditos (para que los saldos del resto sigan en orden), los reportes que hiciste, los
+              comentarios que nos mandaste y el registro de acciones de moderación.
             </li>
             <li>Los datos de la lista de espera, hasta doce meses después del lanzamiento en tu universidad, o hasta que borres tu cuenta.</li>
             <li>

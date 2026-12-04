@@ -263,3 +263,39 @@ Criterios de cálculo:
 - La fecha de acreditación es la del bono de bienvenida.
 - Con menos de 5 casos se muestra el número, pero no se evalúa.
 - Además hay una tabla semana a semana (8 semanas, hora de Argentina) y otra por universidad.
+
+## 13. Comentarios sobre la plataforma (2026-12-09)
+
+**Dónde se mandan.** En `/comentarios`. Llegan por tres caminos:
+
+- el link "Comentarios sobre la beta" del pie de cada pantalla;
+- el aviso "Estamos en beta" al final del inicio;
+- la dirección directa.
+
+**Qué se guarda:**
+
+- **El tipo:** algo no funciona, una idea u otra cosa.
+- **El texto:** de 5 a 2000 caracteres.
+- **La pantalla desde la que se mandó:** solo la ruta, sin parámetros, porque pueden traer códigos o datos.
+
+Hay un límite de 10 comentarios por día por persona. No hace falta estar acreditada, solo tener cuenta.
+
+**Qué ve la persona.** Lo que mandó, con su estado (nuevo, visto, resuelto) y la respuesta "del equipo", sin el nombre de quien respondió.
+
+**Qué hace el equipo** (`/admin/comentarios`, moderación y admin):
+
+- Tiene tres pestañas: Nuevos, Vistos y Resueltos.
+- Ve el nombre de la persona y la pantalla, pero no su email.
+- **Al responder,** a la persona le llega un mail ("Te respondimos en CampusTime") y ve la respuesta en la app.
+- Cada respuesta queda en el registro.
+- Los comentarios nuevos aparecen en "Pendientes" del resumen.
+
+**Borrar la cuenta.** El comentario queda sin identificación, como los reportes, y ya no se puede responder. Los comentarios también entran en la descarga de datos.
+
+**Política de privacidad, versión `2026-12-03`.** Suma:
+
+- los comentarios como dato guardado;
+- quién los lee;
+- que se conservan sin identificación.
+
+Al entrar, se pide aceptarla de nuevo.

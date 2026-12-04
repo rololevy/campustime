@@ -27,6 +27,7 @@ async function Overview() {
   const pending = [
     { label: "Reportes abiertos", value: m.reports_open, href: "/admin/reportes" },
     { label: "Disputas abiertas", value: m.disputes_open, href: "/admin/disputas" },
+    { label: "Comentarios nuevos", value: m.feedback_new, href: "/admin/comentarios" },
     ...(role === "admin" ? [{ label: "Dominios por revisar", value: m.domains_pending, href: "/admin/dominios" }] : []),
   ];
   const groups = [

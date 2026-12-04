@@ -15,6 +15,7 @@ export const ACTION_LABELS: Record<string, string> = {
   domain_rejected: "Rechazó un dominio",
   waitlist_invited: "Mandó invitaciones a la lista de espera",
   waitlist_invites_failed: "Invitaciones que no salieron (volvieron a pendientes)",
+  feedback_replied: "Respondió un comentario",
 };
 
 export function actionLabel(action: string): string {
@@ -70,12 +71,15 @@ export const inviteWaveSchema = z.object({
 const ERRORS: Record<string, string> = {
   daily_limit: "Ya se usó el cupo de invitaciones de las últimas 24 horas. Probá más tarde.",
   invalid_amount: "La cantidad no es válida.",
+  not_found: "No lo encontramos. Recargá la página.",
   mfa_required: "Tenés que verificar tu código de la app autenticadora otra vez.",
   forbidden: "No tenés permiso para hacer esto.",
   invalid_state: "Esto ya se resolvió mientras tanto. Recargá la página.",
   invalid_target: "No se puede aplicar a esta cuenta.",
   note_too_long: "Usá como máximo 1000 caracteres.",
   webmail_not_allowed: "Ese dominio es de un correo público (Gmail, Outlook…): no se puede aprobar.",
+  // Después de note_too_long: se busca por inclusión y esta clave es más corta.
+  too_long: "Usá como máximo 2000 caracteres.",
 };
 
 export function adminErrorMessage(dbMessage: string | undefined): string {

@@ -28,6 +28,8 @@ describe("validaciones del panel", () => {
     expect(actionLabel("algo_nuevo")).toBe("algo_nuevo");
     expect(adminErrorMessage("forbidden")).toBe("No tenés permiso para hacer esto.");
     expect(adminErrorMessage("x")).toBe("No se pudo completar la acción. Probá de nuevo.");
+    expect(adminErrorMessage("note_too_long")).toBe("Usá como máximo 1000 caracteres.");
+    expect(adminErrorMessage("too_long")).toBe("Usá como máximo 2000 caracteres.");
   });
 });
 

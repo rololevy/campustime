@@ -3,8 +3,18 @@
 import * as Sentry from "@sentry/nextjs";
 import { useActionState, useId, useState, useTransition } from "react";
 
+import type { FeedbackStatus } from "@/lib/feedback";
+
 import type { ActionState } from "../../(app)/inicio/actions";
-import { domainDecisionAction, inviteWaitlistAction, resolveReportAction, sentryTestAction, setSuspensionAction, settleDisputeAction } from "../actions";
+import {
+  domainDecisionAction,
+  inviteWaitlistAction,
+  resolveReportAction,
+  sentryTestAction,
+  setSuspensionAction,
+  settleDisputeAction,
+  updateFeedbackAction,
+} from "../actions";
 
 const idle: ActionState = { status: "idle" };
 const field =
@@ -296,6 +306,50 @@ export function InviteWave({ max, universities }: { max: number; universities: {
           Mandar invitaciones…
         </button>
       )}
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Estado de un comentario y respuesta opcional (le llega por mail y la ve en la app). */
+export function FeedbackDecision({ id, status, canReply }: { id: string; status: FeedbackStatus; canReply: boolean }) {
+  const [state, action, pending] = useActionState(updateFeedbackAction, idle);
+  const replyId = useId();
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      {canReply ? (
+        <div className="space-y-1">
+          <label htmlFor={replyId} className="block text-xs font-medium text-muted">
+            Respuesta (opcional; le llega por mail y la ve en Comentarios, sin tu nombre)
+          </label>
+          <textarea id={replyId} name="reply" rows={2} maxLength={2000} className={field} />
+        </div>
+      ) : (
+        <p className="text-xs text-muted">La cuenta se borró: no se puede responder.</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {status !== "done" ? (
+          <button type="submit" name="status" value="done" disabled={pending} className={primary}>
+            Resolver
+          </button>
+        ) : null}
+        {status === "new" ? (
+          <button type="submit" name="status" value="seen" disabled={pending} className={secondary}>
+            Marcar como visto
+          </button>
+        ) : null}
+        {status === "done" && canReply ? (
+          <button type="submit" name="status" value="done" disabled={pending} className={primary}>
+            Responder
+          </button>
+        ) : null}
+        {status === "done" ? (
+          <button type="submit" name="status" value="seen" disabled={pending} className={secondary}>
+            Reabrir
+          </button>
+        ) : null}
+      </div>
       <Feedback state={state} />
     </form>
   );
