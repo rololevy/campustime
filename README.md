@@ -89,7 +89,15 @@ src/server/         servicios del servidor: la única puerta a la base
 src/lib/            clientes, validación (Zod) y utilidades
 supabase/           migraciones, seed y configuración de la CLI
 tests/db/           tests de la base (PGlite o Postgres real)
+e2e/                pruebas de navegador (Playwright y axe)
+docs/               decisiones de producto, backups y runbooks
 ```
+
+## Operación
+
+- [Decisiones de producto](docs/decisiones-de-producto.md): parámetros, reglas y por qué.
+- [Backups](docs/backups.md): qué se respalda cada noche y cómo restaurar.
+- [Runbooks](docs/runbooks/README.md): rotar claves, incidente con datos personales y proyecto pausado.
 
 ## Contribuir
 
