@@ -6,6 +6,7 @@ import {
   domainApprovedEmail,
   donationEmail,
   escapeHtml,
+  feedbackReplyEmail,
   reportModerationEmail,
   sessionEmail,
   suspensionEmail,
@@ -107,5 +108,15 @@ describe("waitlistInvitationEmail", () => {
     expect(email.text).toContain('Nos contaste que podés enseñar: "Guitarra <b>criolla</b>"');
     expect(email.html).toContain("Guitarra &lt;b&gt;criolla&lt;/b&gt;");
     expect(email.text).not.toContain("querés aprender");
+  });
+});
+
+describe("feedbackReplyEmail", () => {
+  it("cita el comentario y la respuesta, escapados", () => {
+    const email = feedbackReplyEmail({ to: "lu@example.com", body: "No <i>carga</i>", reply: "Ya lo arreglamos" });
+    expect(email.subject).toBe("Te respondimos en CampusTime");
+    expect(email.html).toContain("No &lt;i&gt;carga&lt;/i&gt;");
+    expect(email.text).toContain('Te respondemos: "Ya lo arreglamos"');
+    expect(email.text).toContain("/comentarios");
   });
 });

@@ -65,6 +65,8 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
   });
   const { data: conversation } = await admin.from("conversations").select("id").or(`user_a.eq.${lu.id},user_b.eq.${lu.id}`).single();
   await luApi.rpc("send_message", { p_conversation_id: conversation?.id, p_body: "Hola, ¿vemos listas?" });
+  // Un comentario sobre la plataforma (se ve en Comentarios y en el panel).
+  await luApi.rpc("send_feedback", { p_kind: "idea", p_body: "Comentario de prueba de accesibilidad", p_page: "/inicio" });
   await admin.from("sessions").insert({
     teacher_id: teo.id,
     learner_id: lu.id,
@@ -89,6 +91,7 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
     "/historial",
     "/historial?ver=movimientos",
     "/cuenta",
+    "/comentarios?desde=/inicio",
   ]) {
     problems.push(...(await visit(page, path)));
   }
@@ -127,12 +130,13 @@ test("panel del equipo", async ({ browser }) => {
   await page.getByRole("button", { name: "Verificar" }).click();
   await expect(page).toHaveURL(/\/admin$/);
 
-  for (const path of ["/admin", "/admin/metricas", "/admin/reportes", "/admin/disputas", "/admin/dominios", "/admin/registro", "/admin/lista-de-espera"]) {
+  for (const path of ["/admin", "/admin/metricas", "/admin/reportes", "/admin/disputas", "/admin/comentarios", "/admin/dominios", "/admin/registro", "/admin/lista-de-espera"]) {
     problems.push(...(await visit(page, path)));
   }
   await page.getByRole("button", { name: "Mandar invitaciones…" }).click();
   problems.push(...(await analyze(page, "/admin/lista-de-espera: confirmar tanda")));
   await admin.from("waitlist_entries").delete().eq("email", waiting);
+  await admin.from("feedback").delete().eq("body", "Comentario de prueba de accesibilidad");
   await admin.from("audit_log").delete().eq("target_id", mod.id);
   expect(problems).toEqual([]);
 });

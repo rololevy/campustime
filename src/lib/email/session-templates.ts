@@ -216,3 +216,13 @@ export function waitlistInvitationEmail(data: { to: string; wantsToTeach?: strin
   );
   return build(data.to, `Ya podés entrar a ${siteConfig.name}`, blocks);
 }
+
+/** Respuesta del equipo a un comentario. Los dos textos van escapados. */
+export function feedbackReplyEmail(data: { to: string; body: string; reply: string }): Email {
+  return build(data.to, `Te respondimos en ${siteConfig.name}`, [
+    quote("Sobre lo que nos contaste", data.body.length > 300 ? `${data.body.slice(0, 300)}…` : data.body),
+    quote("Te respondemos", data.reply),
+    link("Verlo en CampusTime", `${siteConfig.url}/comentarios`),
+    p("Gracias por ayudarnos a mejorar."),
+  ]);
+}

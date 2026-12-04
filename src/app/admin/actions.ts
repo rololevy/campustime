@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 
 import { domainDecisionSchema, inviteWaveSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
-import { approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute } from "@/server/admin";
+import { feedbackUpdateSchema } from "@/lib/feedback";
+import { approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute, updateFeedback } from "@/server/admin";
 import { getSessionAal } from "@/server/mfa";
 import { getSessionUserId } from "@/server/auth";
-import { notifyDisputeSettled, notifyDomainApproved, notifySuspension } from "@/server/session-notifications";
+import { notifyDisputeSettled, notifyDomainApproved, notifyFeedbackReply, notifySuspension } from "@/server/session-notifications";
 import { sendWaitlistWave } from "@/server/waitlist";
 
 import type { ActionState } from "../(app)/inicio/actions";
@@ -93,6 +94,21 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
 }
 
 /** Manda un error de prueba a Sentry para comprobar que el monitoreo funciona (solo el equipo). */
+/** Cambia el estado de un comentario y, si hay texto, le responde a la persona (mail + app). */
+export async function updateFeedbackAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const parsed = feedbackUpdateSchema.safeParse({ id: formData.get("id"), status: formData.get("status"), reply: formData.get("reply") ?? "" });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
+
+  const { id, status, reply } = parsed.data;
+  const result = await updateFeedback(id, status, reply);
+  if (!result.ok) return { status: "error", message: result.message };
+  const notify = result.value.notify;
+  if (notify && reply) after(() => notifyFeedbackReply(notify, result.value.body, reply));
+  refresh();
+  return { status: "success", message: reply ? "Respuesta enviada." : undefined };
+}
+
 /** Manda una tanda de invitaciones a la lista de espera y vuelve con el resultado. */
 export async function inviteWaitlistAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await getSessionUserId())) return NOT_SIGNED_IN;

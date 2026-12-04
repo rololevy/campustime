@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { adminErrorMessage, type StaffRole } from "@/lib/admin";
 import type { BetaMetrics } from "@/lib/beta-metrics";
+import type { FeedbackKind, FeedbackStatus } from "@/lib/feedback";
 import type { ReportContext, ReportReason } from "@/lib/moderation";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -68,6 +69,7 @@ export type Overview = Record<
   | "disputes_open"
   | "reports_open"
   | "domains_pending"
+  | "feedback_new"
   | "messages_7d"
   | "credits_in_users"
   | "community_fund",
@@ -107,6 +109,28 @@ export const claimWaitlistInvites = (limit: number, institutionId?: string) =>
   rpc<WaitlistInvite[]>("admin_claim_waitlist_invites", { p_limit: limit, p_institution_id: institutionId ?? null });
 
 export const releaseWaitlistInvites = (ids: string[]) => rpc<number>("admin_release_waitlist_invites", { p_ids: ids });
+
+// --- Comentarios --------------------------------------------------------------------
+
+export type AdminFeedback = {
+  id: string;
+  created_at: string;
+  kind: FeedbackKind;
+  body: string;
+  page: string | null;
+  status: FeedbackStatus;
+  reply: string | null;
+  replied_at: string | null;
+  user_id: string | null;
+  display_name: string;
+  replier_name: string | null;
+};
+
+export const listFeedback = (status: FeedbackStatus) => list<AdminFeedback>("admin_list_feedback", { p_status: status, p_limit: 200 });
+
+/** Cambia el estado y opcionalmente responde; devuelve a quién avisar por mail. */
+export const updateFeedback = (id: string, status: FeedbackStatus, reply: string) =>
+  rpc<{ notify: string | null; body: string }>("admin_update_feedback", { p_id: id, p_status: status, p_reply: reply || null });
 
 // --- Reportes y suspensiones ------------------------------------------------------
 

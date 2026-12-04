@@ -171,6 +171,14 @@ async function Home() {
           </ul>
         </section>
       ) : null}
+
+      <p className="rounded-2xl bg-accent-soft px-5 py-4 text-sm">
+        <strong className="font-semibold">Estamos en beta.</strong> ¿Algo no funciona o se te ocurre una mejora?{" "}
+        <Link href="/comentarios?desde=/inicio" className="font-medium text-primary underline underline-offset-2">
+          Contanos
+        </Link>
+        .
+      </p>
     </div>
   );
 }
