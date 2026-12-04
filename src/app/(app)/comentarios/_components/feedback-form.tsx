@@ -14,9 +14,12 @@ export function FeedbackForm({ page }: { page?: string }) {
   // Campos controlados: si algo falla, lo escrito no se pierde; se vacían solo al mandar bien.
   const [kind, setKind] = useState<FeedbackKind | "">("");
   const [body, setBody] = useState("");
+  // Tras cada acción React resetea el formulario: con otra clave se vuelve a armar con el estado.
+  const [formKey, setFormKey] = useState(0);
   const [handled, setHandled] = useState(state);
   if (state !== handled) {
     setHandled(state);
+    setFormKey((value) => value + 1);
     if (state.status === "success") {
       setKind("");
       setBody("");
@@ -26,8 +29,9 @@ export function FeedbackForm({ page }: { page?: string }) {
   const hintId = useId();
 
   return (
-    <form action={action} className="space-y-4">
+    <form key={formKey} action={action} className="space-y-4">
       {page ? <input type="hidden" name="page" value={page} /> : null}
+      <input type="hidden" name="kind" value={kind} />
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">¿De qué se trata?</legend>
         <div className="flex flex-wrap gap-2">
@@ -38,7 +42,7 @@ export function FeedbackForm({ page }: { page?: string }) {
             >
               <input
                 type="radio"
-                name="kind"
+                name="kind-choice"
                 value={value}
                 required
                 checked={kind === value}

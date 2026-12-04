@@ -46,6 +46,16 @@ test("el panel ajusta créditos con motivo y la persona lo ve en su historial", 
   await expect(account.getByRole("alert")).toContainText("No tiene tantos créditos disponibles");
   expect(await balance(lu)).toEqual({ balance: 210, held: 0 });
 
+  // Después del error el formulario sigue en "quitar" (React lo resetea tras cada acción) y lo que se manda es eso.
+  await expect(account.getByLabel("Quitar créditos")).toBeChecked();
+  await account.getByLabel("Créditos", { exact: true }).fill("0.5");
+  await account.getByLabel(/Motivo/).fill("Media hora de más en el ajuste anterior");
+  await account.getByRole("button", { name: "Ajustar…" }).click();
+  await expect(account.getByText("¿Quitar 0,5 créditos de la cuenta de Lu Ajuste?")).toBeVisible();
+  await account.getByRole("button", { name: "Sí, ajustar" }).click();
+  await expect(account.getByRole("status")).toContainText("quitaste 0,5 créditos");
+  expect(await balance(lu)).toEqual({ balance: 180, held: 0 });
+
   // La persona lo ve con el motivo.
   const person = await signIn(browser, lu);
   await person.goto("/historial?ver=movimientos");
@@ -54,7 +64,13 @@ test("el panel ajusta créditos con motivo y la persona lo ve en su historial", 
   await expect(row).toContainText("+1,5 créditos");
 
   const { data: audit } = await admin.from("audit_log").select("action, details").eq("actor_id", ada.id).eq("action", "credits_adjusted");
-  expect(audit).toEqual([{ action: "credits_adjusted", details: { minutes: 90, reason: "Clase del martes que no se registró" } }]);
+  expect(audit?.map((entry) => entry.details)).toEqual(
+    expect.arrayContaining([
+      { minutes: 90, reason: "Clase del martes que no se registró" },
+      { minutes: -30, reason: "Media hora de más en el ajuste anterior" },
+    ]),
+  );
+  expect(audit).toHaveLength(2);
   await admin.from("audit_log").delete().eq("actor_id", ada.id);
   await admin.from("audit_log").delete().eq("target_id", ada.id);
 });
