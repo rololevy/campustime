@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { formatCredits } from "@/lib/credits";
 
 import type { Email } from "./send";
 
@@ -224,5 +225,17 @@ export function feedbackReplyEmail(data: { to: string; body: string; reply: stri
     quote("Te respondemos", data.reply),
     link("Verlo en CampusTime", `${siteConfig.url}/comentarios`),
     p("Gracias por ayudarnos a mejorar."),
+  ]);
+}
+
+/** Aviso de un ajuste de créditos hecho por el equipo, con el motivo. */
+export function creditsAdjustedEmail(data: { to: string; minutes: number; reason: string; balance: string }): Email {
+  const amount = formatCredits(data.minutes);
+  return build(data.to, data.minutes > 0 ? `Sumamos ${amount} a tu cuenta de ${siteConfig.name}` : `Descontamos ${amount} de tu cuenta de ${siteConfig.name}`, [
+    p(data.minutes > 0 ? `El equipo de ${siteConfig.name} sumó ${amount} a tu cuenta.` : `El equipo de ${siteConfig.name} descontó ${amount} de tu cuenta.`),
+    quote("Motivo", data.reason),
+    p(`Tu saldo ahora es de ${data.balance}.`),
+    link("Ver tus movimientos", `${siteConfig.url}/historial?ver=movimientos`),
+    p(`Si creés que es un error, respondé este mail o escribinos a ${siteConfig.contactEmail}.`),
   ]);
 }

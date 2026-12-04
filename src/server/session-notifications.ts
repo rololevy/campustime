@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { sendEmail } from "@/lib/email/send";
 import { formatCredits } from "@/lib/credits";
 import {
+  creditsAdjustedEmail,
   disputeModerationEmail,
   disputeSettledEmail,
   domainApprovedEmail,
@@ -194,5 +195,15 @@ export async function notifyFeedbackReply(userId: string, body: string, reply: s
     if (to) await sendEmail(feedbackReplyEmail({ to, body, reply }));
   } catch (error) {
     reportError("email-comentario", error, { userId });
+  }
+}
+
+/** Le avisa a la persona que el equipo ajustó sus créditos, con el motivo. */
+export async function notifyCreditsAdjusted(userId: string, minutes: number, reason: string, balanceMinutes: number): Promise<void> {
+  try {
+    const to = await emailOf(userId);
+    if (to) await sendEmail(creditsAdjustedEmail({ to, minutes, reason, balance: formatCredits(balanceMinutes) }));
+  } catch (error) {
+    reportError("email-ajuste", error, { userId });
   }
 }

@@ -5,12 +5,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 
-import { domainDecisionSchema, inviteWaveSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
+import { creditAdjustmentSchema, domainDecisionSchema, inviteWaveSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
+import { formatCredits } from "@/lib/credits";
 import { feedbackUpdateSchema } from "@/lib/feedback";
-import { approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute, updateFeedback } from "@/server/admin";
+import { adjustCredits, approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute, updateFeedback } from "@/server/admin";
 import { getSessionAal } from "@/server/mfa";
 import { getSessionUserId } from "@/server/auth";
-import { notifyDisputeSettled, notifyDomainApproved, notifyFeedbackReply, notifySuspension } from "@/server/session-notifications";
+import { notifyCreditsAdjusted, notifyDisputeSettled, notifyDomainApproved, notifyFeedbackReply, notifySuspension } from "@/server/session-notifications";
 import { sendWaitlistWave } from "@/server/waitlist";
 
 import type { ActionState } from "../(app)/inicio/actions";
@@ -94,6 +95,29 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
 }
 
 /** Manda un error de prueba a Sentry para comprobar que el monitoreo funciona (solo el equipo). */
+/** Suma o quita créditos con motivo; le avisa a la persona por mail. */
+export async function adjustCreditsAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const parsed = creditAdjustmentSchema.safeParse({
+    userId: formData.get("userId"),
+    direction: formData.get("direction"),
+    credits: String(formData.get("credits") ?? "").replace(",", "."),
+    reason: formData.get("reason") ?? "",
+  });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
+
+  const { userId, minutes, reason } = parsed.data;
+  const result = await adjustCredits(userId, minutes, reason);
+  if (!result.ok) return { status: "error", message: result.message };
+  const balance = result.value.balance_minutes;
+  after(() => notifyCreditsAdjusted(userId, minutes, reason, balance));
+  refresh();
+  return {
+    status: "success",
+    message: `Listo: ${minutes > 0 ? "sumaste" : "quitaste"} ${formatCredits(minutes)}. Saldo nuevo: ${formatCredits(balance)}. Le avisamos por mail.`,
+  };
+}
+
 /** Cambia el estado de un comentario y, si hay texto, le responde a la persona (mail + app). */
 export async function updateFeedbackAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await getSessionUserId())) return NOT_SIGNED_IN;

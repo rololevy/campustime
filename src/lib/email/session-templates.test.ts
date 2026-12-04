@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   accountDeletedEmail,
+  creditsAdjustedEmail,
   disputeSettledEmail,
   domainApprovedEmail,
   donationEmail,
@@ -118,5 +119,17 @@ describe("feedbackReplyEmail", () => {
     expect(email.html).toContain("No &lt;i&gt;carga&lt;/i&gt;");
     expect(email.text).toContain('Te respondemos: "Ya lo arreglamos"');
     expect(email.text).toContain("/comentarios");
+  });
+});
+
+describe("creditsAdjustedEmail", () => {
+  it("dice cuánto, por qué y el saldo nuevo", () => {
+    const added = creditsAdjustedEmail({ to: "lu@example.com", minutes: 90, reason: "Clase que no se <b>registró</b>", balance: "3,5 créditos" });
+    expect(added.subject).toBe("Sumamos 1,5 créditos a tu cuenta de CampusTime");
+    expect(added.text).toContain('Motivo: "Clase que no se <b>registró</b>"');
+    expect(added.html).not.toContain("<b>registró");
+    expect(added.text).toContain("3,5 créditos");
+    const removed = creditsAdjustedEmail({ to: "lu@example.com", minutes: -60, reason: "Bono duplicado", balance: "1 crédito" });
+    expect(removed.subject).toBe("Descontamos 1 crédito de tu cuenta de CampusTime");
   });
 });

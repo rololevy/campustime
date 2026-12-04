@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { actionLabel } from "@/lib/admin";
+import { formatCredits } from "@/lib/credits";
 import { listAudit, requireStaff } from "@/server/admin";
 
 export const metadata: Metadata = { title: "Registro" };
@@ -28,6 +29,9 @@ function describe(details: Record<string, unknown>): string {
   if (typeof details.activated === "number") parts.push(`${details.activated} acreditadas`);
   if (typeof details.sessions_cancelled === "number" && details.sessions_cancelled > 0) parts.push(`${details.sessions_cancelled} clases canceladas`);
   if (typeof details.role === "string") parts.push(details.role);
+  if (typeof details.minutes === "number") parts.push(`${details.minutes > 0 ? "+" : "−"}${formatCredits(details.minutes)}`);
+  if (typeof details.reason === "string") parts.push(`“${details.reason}”`);
+  if (typeof details.count === "number") parts.push(`${details.count} ${details.count === 1 ? "invitación" : "invitaciones"}`);
   if (typeof details.note === "string") parts.push(`“${details.note}”`);
   return parts.join(" · ");
 }

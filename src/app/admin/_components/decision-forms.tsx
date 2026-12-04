@@ -7,6 +7,7 @@ import type { FeedbackStatus } from "@/lib/feedback";
 
 import type { ActionState } from "../../(app)/inicio/actions";
 import {
+  adjustCreditsAction,
   domainDecisionAction,
   inviteWaitlistAction,
   resolveReportAction,
@@ -350,6 +351,145 @@ export function FeedbackDecision({ id, status, canReply }: { id: string; status:
           </button>
         ) : null}
       </div>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/**
+ * Sumar o quitar créditos con motivo. El primer envío (botón o Enter) solo abre
+ * la confirmación; recién ahí se ajusta. Los campos no se pierden si falla.
+ */
+export function CreditAdjustment({ userId, name, availableMinutes }: { userId: string; name: string; availableMinutes: number }) {
+  const [state, action, pending] = useActionState(adjustCreditsAction, idle);
+  const [confirm, setConfirm] = useState(false);
+  const [direction, setDirection] = useState<"add" | "remove">("add");
+  const [credits, setCredits] = useState("1");
+  const [reason, setReason] = useState("");
+  const [handled, setHandled] = useState(state);
+  if (state !== handled) {
+    setHandled(state);
+    setConfirm(false);
+    if (state.status === "success") {
+      setCredits("1");
+      setReason("");
+    }
+  }
+  const creditsId = useId();
+  const reasonId = useId();
+  const amount = Number(credits.replace(",", "."));
+  const amountText = `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 }).format(amount)} ${amount === 1 ? "crédito" : "créditos"}`;
+  const edit = () => setConfirm(false);
+
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (!confirm) {
+          event.preventDefault();
+          setConfirm(true);
+        }
+      }}
+      className="space-y-3"
+    >
+      <input type="hidden" name="userId" value={userId} />
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium">Qué hacer</legend>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["add", "Sumar créditos"],
+              ["remove", "Quitar créditos"],
+            ] as const
+          ).map(([value, label]) => (
+            <label
+              key={value}
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-1.5 text-sm has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-ring"
+            >
+              <input
+                type="radio"
+                name="direction"
+                value={value}
+                checked={direction === value}
+                onChange={() => {
+                  setDirection(value);
+                  edit();
+                }}
+                className="accent-primary"
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-[9rem_1fr]">
+        <div className="space-y-1">
+          <label htmlFor={creditsId} className="block text-sm font-medium">
+            Créditos
+          </label>
+          <input
+            id={creditsId}
+            name="credits"
+            type="number"
+            inputMode="decimal"
+            min={0.5}
+            max={20}
+            step={0.5}
+            required
+            value={credits}
+            onChange={(event) => {
+              setCredits(event.target.value);
+              edit();
+            }}
+            className={field}
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={reasonId} className="block text-sm font-medium">
+            Motivo (lo ve la persona)
+          </label>
+          <input
+            id={reasonId}
+            name="reason"
+            required
+            minLength={5}
+            maxLength={200}
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              edit();
+            }}
+            placeholder="Por ejemplo: clase del 3/12 que no se registró"
+            className={field}
+          />
+        </div>
+      </div>
+      {direction === "remove" ? (
+        <p className="text-xs text-muted">Se puede quitar hasta lo disponible: el saldo menos lo reservado para clases pedidas.</p>
+      ) : null}
+      {confirm ? (
+        <div className="space-y-2 rounded-xl border border-primary/40 p-3 text-sm">
+          <p>
+            ¿{direction === "add" ? `Sumar ${amountText} a` : `Quitar ${amountText} de la cuenta de`} {name}? Queda en el registro y le avisamos por mail con el
+            motivo.
+          </p>
+          {direction === "remove" && amount * 60 > availableMinutes ? (
+            <p className="font-medium text-danger">Tiene menos disponible que eso: la base lo va a rechazar.</p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" disabled={pending} className={direction === "add" ? primary : danger}>
+              {pending ? "Ajustando…" : "Sí, ajustar"}
+            </button>
+            <button type="button" onClick={edit} disabled={pending} className={secondary}>
+              No
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="submit" className={primary}>
+          Ajustar…
+        </button>
+      )}
       <Feedback state={state} />
     </form>
   );

@@ -108,7 +108,7 @@ async function History({ searchParams }: { searchParams: PageProps<"/historial">
               <li key={movement.id} className="flex items-baseline justify-between gap-4 px-4 py-3 text-sm">
                 <span>
                   {movementLabel(movement.kind, movement.incoming)}
-                  {movement.kind === "donation" && movement.memo ? <span className="text-muted"> · “{movement.memo}”</span> : null}
+                  {(movement.kind === "donation" || movement.kind === "adjustment") && movement.memo ? <span className="text-muted"> · “{movement.memo}”</span> : null}
                   <span className="block text-xs text-muted">{date.format(new Date(movement.createdAt))}</span>
                 </span>
                 <span className={`shrink-0 font-medium tabular-nums ${movement.incoming ? "text-success" : ""}`}>

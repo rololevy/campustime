@@ -9,6 +9,7 @@ Recorren la app como una persona, en un Chromium real, contra el **build de prod
 | `chat-y-moderacion.spec.ts` | Mensajes en tiempo real (Realtime). Reportar un mensaje, bloquear y sus efectos en las dos personas. |
 | `cuenta-y-panel.spec.ts` | Descargar los datos y borrar la cuenta. Panel con verificación en dos pasos (TOTP) y resolución de un reporte con suspensión. |
 | `pwa.spec.ts` | Manifiesto, íconos y criterios de instalación de Chrome. |
+| `creditos.spec.ts` | Ajuste de créditos desde el panel: buscar por email sin mostrarlo, sumar con motivo, no poder quitar de más y verlo en el historial de la persona. |
 | `comentarios.spec.ts` | Mandar un comentario desde el pie de página (recuerda la pantalla), responderlo desde el panel y ver la respuesta. |
 | `lista-de-espera.spec.ts` | Una tanda de invitaciones desde el panel: invita por orden de inscripción y saltea a quien ya tiene cuenta. Las métricas cargan. |
 | `accesibilidad.spec.ts` | axe (WCAG 2.1 A y AA) en todas las pantallas, con datos y diálogos abiertos, en modo claro y oscuro. Falla ante problemas serios o críticos. |
