@@ -59,9 +59,11 @@ test("el panel ajusta créditos con motivo y la persona lo ve en su historial", 
   // La persona lo ve con el motivo.
   const person = await signIn(browser, lu);
   await person.goto("/historial?ver=movimientos");
-  const row = person.locator("main li").filter({ hasText: "Ajuste del equipo" });
-  await expect(row).toContainText("Clase del martes que no se registró");
-  await expect(row).toContainText("+1,5 créditos");
+  const added = person.locator("main li").filter({ hasText: "Clase del martes que no se registró" });
+  await expect(added).toContainText("Ajuste del equipo");
+  await expect(added).toContainText("+1,5 créditos");
+  const removed = person.locator("main li").filter({ hasText: "Media hora de más en el ajuste anterior" });
+  await expect(removed).toContainText("−0,5 créditos");
 
   const { data: audit } = await admin.from("audit_log").select("action, details").eq("actor_id", ada.id).eq("action", "credits_adjusted");
   expect(audit?.map((entry) => entry.details)).toEqual(
