@@ -10,7 +10,7 @@ export const MOVEMENT_LABELS: Record<string, { in: string; out: string }> = {
   welcome_bonus: { in: "Bono de bienvenida", out: "Bono de bienvenida" },
   session_payment: { in: "Sesión que diste", out: "Sesión que recibiste" },
   donation: { in: "Donación recibida", out: "Donación enviada" },
-  adjustment: { in: "Ajuste de moderación", out: "Ajuste de moderación" },
+  adjustment: { in: "Ajuste del equipo", out: "Ajuste del equipo" },
   account_closure: { in: "Cierre de cuenta", out: "Cierre de cuenta" },
 };
 

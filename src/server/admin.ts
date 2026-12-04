@@ -132,6 +132,36 @@ export const listFeedback = (status: FeedbackStatus) => list<AdminFeedback>("adm
 export const updateFeedback = (id: string, status: FeedbackStatus, reply: string) =>
   rpc<{ notify: string | null; body: string }>("admin_update_feedback", { p_id: id, p_status: status, p_reply: reply || null });
 
+// --- Créditos ------------------------------------------------------------------------
+
+export type FoundPerson = {
+  user_id: string;
+  display_name: string;
+  institutions: string | null;
+  balance_minutes: number;
+  held_minutes: number;
+  created_at: string;
+};
+
+export const findPeople = (query: string) => list<FoundPerson>("admin_find_people", { p_query: query });
+
+export type CreditAccount = {
+  user_id: string;
+  display_name: string;
+  suspended: boolean;
+  balance_minutes: number;
+  held_minutes: number;
+  movements: { kind: string; minutes: number; memo: string | null; created_at: string; incoming: boolean }[];
+};
+
+export async function getCreditAccount(userId: string): Promise<CreditAccount | null> {
+  const result = await rpc<CreditAccount | null>("admin_credit_account", { p_user_id: userId });
+  return result.ok ? result.value : null;
+}
+
+export const adjustCredits = (userId: string, minutes: number, reason: string) =>
+  rpc<{ balance_minutes: number; held_minutes: number }>("admin_adjust_credits", { p_user_id: userId, p_minutes: minutes, p_reason: reason });
+
 // --- Reportes y suspensiones ------------------------------------------------------
 
 export type ReportStatus = "open" | "resolved" | "dismissed";

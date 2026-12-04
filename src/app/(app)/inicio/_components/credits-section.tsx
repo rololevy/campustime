@@ -29,7 +29,7 @@ export function CreditsSection({ summary, movements }: { summary: CreditSummary;
               <li key={movement.id} className="flex items-baseline justify-between gap-4 px-4 py-2.5 text-sm">
                 <span>
                   {movementLabel(movement.kind, movement.incoming)}
-                  {movement.kind === "donation" && movement.memo ? (
+                  {(movement.kind === "donation" || movement.kind === "adjustment") && movement.memo ? (
                     <span className="text-muted"> · “{movement.memo}”</span>
                   ) : null}
                   <span className="block text-xs text-muted">{date.format(new Date(movement.createdAt))}</span>

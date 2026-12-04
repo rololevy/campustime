@@ -299,3 +299,26 @@ Hay un límite de 10 comentarios por día por persona. No hace falta estar acred
 - que se conservan sin identificación.
 
 Al entrar, se pide aceptarla de nuevo.
+
+## 14. Ajuste de créditos (2026-12-10)
+
+**Para qué.** Para corregir errores sin tocar la base a mano: una clase que no se registró, un bono duplicado, una disputa mal resuelta.
+
+**Dónde.** En `/admin/creditos`, solo admin y con el segundo paso. Se busca a la persona:
+
+- por nombre (sin importar tildes);
+- o por su email exacto, de ingreso o institucional. Sirve cuando alguien escribe a contacto, y el panel nunca muestra emails.
+
+**Cómo es el ajuste:**
+
+- Se suma o se quita de a media hora (0,5 créditos), hasta 20 créditos por ajuste.
+- El motivo es obligatorio (de 5 a 200 caracteres) y **lo ve la persona**.
+- Pide confirmación.
+- Nadie ajusta su propia cuenta.
+
+**Cómo queda asentado:**
+
+- Es un movimiento `adjustment` del libro mayor contra la cuenta del sistema, así la suma de saldos sigue en cero.
+- No se puede quitar más que lo disponible (saldo menos lo reservado para clases pedidas).
+- La persona recibe un mail con el monto, el motivo y su saldo nuevo, y lo ve en su historial como "Ajuste del equipo", con el motivo.
+- El registro del equipo guarda el monto y el motivo.

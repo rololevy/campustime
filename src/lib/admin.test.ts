@@ -44,3 +44,27 @@ describe("safeAdminNext", () => {
     expect(safeAdminNext(undefined)).toBe("/admin");
   });
 });
+
+describe("ajuste de créditos", () => {
+  it("pasa créditos a minutos con signo y exige motivo", async () => {
+    const { creditAdjustmentSchema } = await import("./admin");
+    const userId = "2acbfd75-78ec-47e8-a644-8900fcd0c691";
+    expect(creditAdjustmentSchema.parse({ userId, direction: "add", credits: "1.5", reason: " Clase sin registrar " })).toEqual({
+      userId,
+      minutes: 90,
+      reason: "Clase sin registrar",
+    });
+    expect(creditAdjustmentSchema.parse({ userId, direction: "remove", credits: "2", reason: "Bono duplicado" }).minutes).toBe(-120);
+    expect(creditAdjustmentSchema.safeParse({ userId, direction: "add", credits: "0.7", reason: "Motivo largo" }).error?.issues[0]?.message).toContain(
+      "media hora",
+    );
+    expect(creditAdjustmentSchema.safeParse({ userId, direction: "add", credits: "21", reason: "Motivo largo" }).success).toBe(false);
+    expect(creditAdjustmentSchema.safeParse({ userId, direction: "add", credits: "1", reason: "ok" }).error?.issues[0]?.message).toContain("motivo");
+  });
+
+  it("los errores del motivo no se confunden con otros", async () => {
+    const { adminErrorMessage } = await import("./admin");
+    expect(adminErrorMessage("reason_too_long")).toBe("El motivo puede tener hasta 200 caracteres.");
+    expect(adminErrorMessage("insufficient_credits")).toContain("disponibles");
+  });
+});

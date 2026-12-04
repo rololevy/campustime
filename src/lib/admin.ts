@@ -16,6 +16,7 @@ export const ACTION_LABELS: Record<string, string> = {
   waitlist_invited: "Mandó invitaciones a la lista de espera",
   waitlist_invites_failed: "Invitaciones que no salieron (volvieron a pendientes)",
   feedback_replied: "Respondió un comentario",
+  credits_adjusted: "Ajustó créditos",
 };
 
 export function actionLabel(action: string): string {
@@ -55,6 +56,26 @@ export const domainDecisionSchema = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("reject"), domain: z.string().trim().toLowerCase().min(3), note }),
 ]);
 
+/** Ajuste de créditos: en créditos (de a 0,5) para el formulario, en minutos para la base. */
+export const creditAdjustmentSchema = z
+  .object({
+    userId: z.uuid(),
+    direction: z.enum(["add", "remove"], { error: "Elegí si sumás o quitás." }),
+    credits: z.coerce
+      .number({ error: "Indicá cuántos créditos." })
+      .positive({ error: "Indicá cuántos créditos." })
+      .max(20, { error: "Como máximo 20 créditos por ajuste." })
+      .refine((value) => Number.isInteger(value * 2), { error: "Usá múltiplos de media hora (0,5 créditos)." }),
+    reason: z.string().trim().min(5, { error: "Escribí el motivo (al menos 5 caracteres). Lo ve la persona." }).max(200, {
+      error: "El motivo puede tener hasta 200 caracteres.",
+    }),
+  })
+  .transform(({ userId, direction, credits, reason }) => ({
+    userId,
+    minutes: Math.round(credits * 60) * (direction === "add" ? 1 : -1),
+    reason,
+  }));
+
 /** Una tanda de invitaciones a la lista de espera (sin universidad: de todas). */
 export const inviteWaveSchema = z.object({
   count: z.coerce
@@ -72,6 +93,10 @@ const ERRORS: Record<string, string> = {
   daily_limit: "Ya se usó el cupo de invitaciones de las últimas 24 horas. Probá más tarde.",
   invalid_amount: "La cantidad no es válida.",
   not_found: "No lo encontramos. Recargá la página.",
+  insufficient_credits: "No tiene tantos créditos disponibles: no se puede quitar más que su saldo menos lo reservado para clases.",
+  reason_required: "Escribí el motivo (al menos 5 caracteres). Lo ve la persona.",
+  // Antes que too_long: se busca por inclusión.
+  reason_too_long: "El motivo puede tener hasta 200 caracteres.",
   mfa_required: "Tenés que verificar tu código de la app autenticadora otra vez.",
   forbidden: "No tenés permiso para hacer esto.",
   invalid_state: "Esto ya se resolvió mientras tanto. Recargá la página.",

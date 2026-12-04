@@ -119,6 +119,7 @@ test("panel del equipo", async ({ browser }) => {
   await admin.rpc("grant_staff_role", { p_user_id: mod.id, p_role: "admin" });
   // Alguien en la lista de espera, para ver la tabla y el formulario de invitaciones.
   const waiting = `e2e-accesible-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const pia = await createPerson("Pía Accesible");
   await admin.from("waitlist_entries").insert({ email: waiting, university_name: "Universidad E2E", consent_version: "2026-12-02" });
   const page = await signIn(browser, mod);
   const problems = await visit(page, "/admin/seguridad");
@@ -136,6 +137,10 @@ test("panel del equipo", async ({ browser }) => {
   }
   await page.getByRole("button", { name: "Mandar invitaciones…" }).click();
   problems.push(...(await analyze(page, "/admin/lista-de-espera: confirmar tanda")));
+  problems.push(...(await visit(page, `/admin/creditos?q=Pia&persona=${pia.id}`)));
+  await page.getByLabel(/Motivo/).fill("Prueba de accesibilidad");
+  await page.getByRole("button", { name: "Ajustar…" }).click();
+  problems.push(...(await analyze(page, "/admin/creditos: confirmar ajuste")));
   await admin.from("waitlist_entries").delete().eq("email", waiting);
   await admin.from("feedback").delete().eq("body", "Comentario de prueba de accesibilidad");
   await admin.from("audit_log").delete().eq("target_id", mod.id);
