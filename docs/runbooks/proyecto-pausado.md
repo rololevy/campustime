@@ -54,6 +54,8 @@ Ya no se puede reanudar desde el dashboard. Hay que **crear un proyecto nuevo y 
    - `SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_URL`;
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY`;
    - después, **Redeploy**.
+
+   Usá las claves nuevas (`sb_publishable_…` y `sb_secret_…`), no las legacy. Cuando todo ande, desactivá las legacy del proyecto nuevo ([Rotar claves](rotar-claves.md#claves-legacy-anon-y-service_role)).
 5. **Actualizar GitHub:**
    - `SUPABASE_PROJECT_REF_PROD`;
    - `SUPABASE_DB_PASSWORD_PROD`.
