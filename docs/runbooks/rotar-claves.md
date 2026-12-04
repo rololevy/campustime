@@ -20,7 +20,7 @@ Si la clave se filtró, el orden es el mismo pero sin esperar: un minuto con la 
 | Clave | Dónde se usa | Dónde se genera | Si se filtra… |
 |---|---|---|---|
 | Clave secreta de Supabase (`sb_secret_…`) | Vercel: `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys | **Grave:** saltea RLS, da acceso a toda la base |
-| Claves legacy de Supabase (`anon`, `service_role`) | No deberían usarse (la app usa las nuevas) | Supabase → Project Settings → API Keys → Legacy | `service_role` es tan grave como la secreta. Conviene **desactivarlas** |
+| Claves legacy de Supabase (`anon`, `service_role`) | En ningún lado: **desactivadas** en prod y staging desde el 2026-12-04 | Supabase → Project Settings → API Keys → Legacy | Desactivadas, Supabase las rechaza. Si alguien las reactiva, `service_role` vuelve a ser tan grave como la secreta |
 | Contraseña de la base | GitHub: `SUPABASE_DB_PASSWORD_PROD` / `_STAGING` (backups) | Supabase → Project Settings → Database | **Grave:** acceso directo a Postgres |
 | Token de acceso de la CLI de Supabase | La máquina de quien desarrolla (`supabase login`) | supabase.com → Account → Access Tokens | **Grave:** maneja todos los proyectos de la cuenta |
 | Clave API de Brevo | Vercel: `BREVO_API_KEY` (avisos por mail) | Brevo → SMTP & API → API Keys | Mandar mails como CampusTime y gastar el cupo |
@@ -51,9 +51,13 @@ Si se filtró, revisá además el registro (`/admin/registro`) y los logs de Sup
 
 Son JWT firmados con el secreto legacy del proyecto. Ya no se pueden rotar: se desactivan.
 
-1. Confirmá que nada las usa. En Vercel, `SUPABASE_SECRET_KEY` empieza con `sb_secret_` y la publicable con `sb_publishable_`.
-2. Supabase → API Keys → Legacy API Keys → **Disable**, en prod y en staging.
-3. Verificá `/api/health`, el ingreso y el chat.
+**Estado:** desactivadas en staging y en prod el 2026-12-04. Una llamada con cualquiera de las dos recibe un 401 con el código `UNAUTHORIZED_DISABLED_LEGACY_KEY`. Si un proyecto nuevo (por ejemplo, después de [restaurar un proyecto pausado](proyecto-pausado.md#después-de-los-90-días)) vuelve a tenerlas activas, se desactivan así:
+
+1. Confirmá que nada las usa:
+   - en Vercel, `SUPABASE_SECRET_KEY` empieza con `sb_secret_` y la publicable con `sb_publishable_`;
+   - en Supabase → Logs → API Gateway, los pedidos de la app llevan esas claves y no un JWT con rol `anon` o `service_role`.
+2. Supabase → Project Settings → API Keys → **Disable JWT-based API keys**. Primero en staging, después en prod.
+3. Verificá `/api/health`, el ingreso y el chat. Si algo falla, el mismo botón las vuelve a activar.
 
 Si alguna vez se filtró la `service_role`, además de desactivarla hay que revocar el secreto JWT legacy. Supabase lo explica en ["Rotate a leaked or compromised API key"](https://supabase.com/docs/guides/security/rotate-leaked-api-keys).
 
