@@ -83,6 +83,7 @@ jobs:
             echo "MAILPIT_URL=${SB_MAILPIT_URL:-${SB_INBUCKET_URL:-http://127.0.0.1:54324}}"
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
             echo "EMAIL_DELIVERY=log"
+            echo "CRON_SECRET=e2e-cron-secret"
           } >> "$GITHUB_ENV"
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium

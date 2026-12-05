@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   accountDeletedEmail,
+  classRemindersEmail,
   creditsAdjustedEmail,
   disputeSettledEmail,
   documentReviewedEmail,
@@ -150,5 +151,35 @@ describe("documentReviewedEmail", () => {
     expect(email.text).toContain('El motivo: "No se ve tu <b>nombre</b>"');
     expect(email.html).not.toContain("<b>nombre");
     expect(email.text).toContain("Podés mandar otra");
+  });
+});
+
+describe("classRemindersEmail", () => {
+  const item = {
+    role: "learn" as const,
+    skillName: "Python",
+    otherName: "Teo <b>Enseña</b>",
+    startsAt: "2026-12-06T21:00:00Z",
+    durationMinutes: 60,
+    meetingUrl: "https://meet.jit.si/campustime-abc",
+  };
+
+  it("una clase: quién, qué, cuándo (hora de Argentina) y el link", () => {
+    const email = classRemindersEmail({ to: "lu@example.com", items: [item] });
+    expect(email.subject).toBe("Mañana: tu clase de Python con Teo <b>Enseña</b>");
+    expect(email.text).toContain("Teo <b>Enseña</b> te enseña Python: domingo 6 de diciembre, 18:00 a 19:00.");
+    expect(email.html).not.toContain("<b>Enseña");
+    expect(email.text).toContain("Entrar a la videollamada: https://meet.jit.si/campustime-abc");
+    expect(email.text).toContain("/sesiones");
+  });
+
+  it("varias clases en un solo mail, y sin link avisa que lo coordinen", () => {
+    const email = classRemindersEmail({
+      to: "lu@example.com",
+      items: [item, { ...item, role: "teach", skillName: "SQL", otherName: "Ana", startsAt: "2026-12-06T23:00:00Z", meetingUrl: null }],
+    });
+    expect(email.subject).toBe("Mañana tenés 2 clases en CampusTime");
+    expect(email.text).toContain("Le enseñás SQL a Ana: domingo 6 de diciembre, 20:00 a 21:00.");
+    expect(email.text).toContain("Todavía no hay link de videollamada");
   });
 });

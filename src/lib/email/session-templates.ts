@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { formatCredits } from "@/lib/credits";
+import type { ReminderItem } from "@/lib/reminders";
+import { formatSessionWhen } from "@/lib/scheduling";
 
 import type { Email } from "./send";
 
@@ -186,6 +188,29 @@ export function domainApprovedEmail(data: { to: string; domain: string }): Email
     p(`Ya aceptamos los emails de ${data.domain}. Si verificaste tu email institucional, tu acreditación ya está activa y recibiste los créditos de bienvenida.`),
     link("Entrar a CampusTime", `${siteConfig.url}/inicio`),
   ]);
+}
+
+/** Recordatorio de las clases del día siguiente: un solo mail con todas las de la persona. */
+export function classRemindersEmail(data: { to: string; items: ReminderItem[] }): Email {
+  const [first] = data.items;
+  const subject =
+    data.items.length === 1
+      ? `Mañana: tu clase de ${first.skillName} con ${oneLine(first.otherName)}`
+      : `Mañana tenés ${data.items.length} clases en ${siteConfig.name}`;
+  const blocks: Block[] = [
+    p(data.items.length === 1 ? "Te recordamos tu clase de mañana (hora de Argentina):" : "Te recordamos tus clases de mañana (hora de Argentina):"),
+  ];
+  for (const item of data.items) {
+    const other = oneLine(item.otherName) || "Alguien";
+    const what = item.role === "teach" ? `Le enseñás ${item.skillName} a ${other}` : `${other} te enseña ${item.skillName}`;
+    blocks.push(p(`📅 ${what}: ${formatSessionWhen(item.startsAt, item.durationMinutes)}.`));
+    blocks.push(item.meetingUrl ? link("Entrar a la videollamada", item.meetingUrl) : p("Todavía no hay link de videollamada: coordínenlo por el chat."));
+  }
+  blocks.push(
+    p("Si al final no vas a poder, avisá por el chat y cancelala desde Sesiones: así se libera el horario y los créditos reservados vuelven."),
+    link("Ver tus sesiones", `${siteConfig.url}/sesiones`),
+  );
+  return build(data.to, subject, blocks);
 }
 
 /** Resultado de la revisión de una constancia. El mensaje del equipo se muestra escapado. */

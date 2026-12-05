@@ -40,3 +40,8 @@ export function getEmailConfig(): { mode: "brevo"; apiKey: string } | { mode: "l
 export function getTurnstileSecret(): string | null {
   return process.env.TURNSTILE_SECRET_KEY || null;
 }
+
+/** Secreto con el que Vercel llama a los cron jobs, o `null` si no está configurado (entonces no corren). */
+export function getCronSecret(): string | null {
+  return process.env.CRON_SECRET || null;
+}
