@@ -47,6 +47,7 @@ Respondé por escrito, en la bitácora:
    - créditos;
    - reportes y bloqueos;
    - comentarios;
+   - constancias (el archivo, mientras se revisa, puede tener DNI o legajo);
    - lista de espera.
 
    ¿Hubo emails? ¿Mensajes privados? Esos son los más sensibles.

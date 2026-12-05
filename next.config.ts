@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Las constancias (hasta 4 MB) llegan por una server action. Vercel corta
+    // los pedidos de más de 4,5 MB, así que el límite real lo pone el archivo.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   // El Dockerfile activa la salida standalone; Vercel y `next start` no la necesitan.
   output: process.env.NEXT_OUTPUT_STANDALONE === "true" ? "standalone" : undefined,
   turbopack: {

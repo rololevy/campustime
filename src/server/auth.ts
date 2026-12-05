@@ -11,7 +11,9 @@ import type { MemberRole } from "@/lib/validation/waitlist";
 export type Affiliation = {
   id: string;
   status: "pending_domain" | "active" | "revoked";
-  email: string;
+  /** Con constancia ("document") no hay email institucional. */
+  method: "email" | "document";
+  email: string | null;
   institutionId: string | null;
   institution: string | null;
   campusId: string | null;
@@ -32,7 +34,8 @@ export type CurrentUser = {
 type AffiliationRow = {
   id: string;
   status: Affiliation["status"];
-  email: string;
+  method: Affiliation["method"];
+  email: string | null;
   institution_id: string | null;
   campus_id: string | null;
   campus_locked: boolean;
@@ -58,7 +61,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     supabase
       .from("affiliations")
       .select(
-        "id, status, email, institution_id, campus_id, campus_locked, institutions(name, short_name), campuses(name, short_name)",
+        "id, status, method, email, institution_id, campus_id, campus_locked, institutions(name, short_name), campuses(name, short_name)",
       )
       .eq("user_id", claims.sub)
       .neq("status", "revoked")
@@ -75,6 +78,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     affiliations: (affiliations.data ?? []).map((row) => ({
       id: row.id,
       status: row.status,
+      method: row.method,
       email: row.email,
       institutionId: row.institution_id,
       institution: row.institutions?.short_name ?? row.institutions?.name ?? null,

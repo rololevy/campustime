@@ -1,7 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
+import * as z from "zod";
 
+import { documentRequestSchema } from "@/lib/documents";
 import { loginEmailSchema, otpCodeSchema } from "@/lib/validation/auth";
 import { domainRequestSchema, profileSchema } from "@/lib/validation/profile";
 import {
@@ -12,6 +15,7 @@ import {
   verifyAffiliationCode,
 } from "@/server/accreditation";
 import { getSessionUserId } from "@/server/auth";
+import { cancelMyDocumentRequest, requestDocumentVerification, sweepDocumentFiles } from "@/server/documents";
 
 export type ActionState = { status: "idle" | "success" | "error"; message?: string };
 
@@ -91,4 +95,32 @@ export async function requestDomain(_previous: ActionState, formData: FormData):
   if (!result.ok) return { status: "error", message: result.message };
   refresh();
   return { status: "success", message: "¡Gracias! Te avisamos cuando sumemos tu universidad." };
+}
+
+/** Acreditación con constancia: el archivo llega en el formulario y lo valida el servidor. */
+export async function requestDocument(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const parsed = documentRequestSchema.safeParse({
+    institutionId: formData.get("institutionId"),
+    campusId: formData.get("campusId") ?? "",
+  });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { status: "error", message: "Elegí el archivo de tu constancia." };
+
+  const result = await requestDocumentVerification(file, parsed.data.institutionId, parsed.data.campusId);
+  if (!result.ok) return { status: "error", message: result.message };
+  refresh();
+  return { status: "success", message: "Recibimos tu constancia. La revisamos y te avisamos por mail." };
+}
+
+export async function cancelDocument(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { status: "error", message: "Pedido inválido." };
+  const result = await cancelMyDocumentRequest(id.data);
+  if (!result.ok) return { status: "error", message: result.message };
+  after(() => sweepDocumentFiles());
+  refresh();
+  return { status: "success", message: "Cancelaste el pedido y borramos el archivo." };
 }

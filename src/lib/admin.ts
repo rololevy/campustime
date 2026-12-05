@@ -17,6 +17,8 @@ export const ACTION_LABELS: Record<string, string> = {
   waitlist_invites_failed: "Invitaciones que no salieron (volvieron a pendientes)",
   feedback_replied: "Respondió un comentario",
   credits_adjusted: "Ajustó créditos",
+  document_approved: "Aprobó una constancia (acreditó a la persona)",
+  document_rejected: "Rechazó una constancia",
 };
 
 export function actionLabel(action: string): string {

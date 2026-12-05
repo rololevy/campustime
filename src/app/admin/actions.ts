@@ -7,11 +7,13 @@ import { after } from "next/server";
 
 import { creditAdjustmentSchema, domainDecisionSchema, inviteWaveSchema, resolveReportSchema, settleDisputeSchema, suspensionSchema } from "@/lib/admin";
 import { formatCredits } from "@/lib/credits";
+import { documentReviewSchema } from "@/lib/documents";
 import { feedbackUpdateSchema } from "@/lib/feedback";
 import { adjustCredits, approveDomain, getMyStaffRole, listReports, rejectDomain, resolveReport, setSuspended, settleDispute, updateFeedback } from "@/server/admin";
 import { getSessionAal } from "@/server/mfa";
 import { getSessionUserId } from "@/server/auth";
-import { notifyCreditsAdjusted, notifyDisputeSettled, notifyDomainApproved, notifyFeedbackReply, notifySuspension } from "@/server/session-notifications";
+import { reviewDocumentRequest, sweepDocumentFiles } from "@/server/documents";
+import { notifyCreditsAdjusted, notifyDisputeSettled, notifyDocumentReviewed, notifyDomainApproved, notifyFeedbackReply, notifySuspension } from "@/server/session-notifications";
 import { sendWaitlistWave } from "@/server/waitlist";
 
 import type { ActionState } from "../(app)/inicio/actions";
@@ -92,6 +94,26 @@ export async function domainDecisionAction(_previous: ActionState, formData: For
   const result = await rejectDomain(input.domain, input.note);
   if (!result.ok) return { status: "error", message: result.message };
   redirect(`/admin/dominios?rechazado=${encodeURIComponent(input.domain)}`);
+}
+
+/** Aprueba (acredita) o rechaza una constancia; le avisa a la persona y borra el archivo. */
+export async function reviewDocumentAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getSessionUserId())) return NOT_SIGNED_IN;
+  const parsed = documentReviewSchema.safeParse({
+    id: formData.get("id"),
+    decision: formData.get("decision"),
+    note: formData.get("note") ?? "",
+  });
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message };
+
+  const result = await reviewDocumentRequest(parsed.data.id, parsed.data.decision === "approve", parsed.data.note);
+  if (!result.ok) return { status: "error", message: result.message };
+  const review = result.value;
+  after(async () => {
+    await sweepDocumentFiles();
+    await notifyDocumentReviewed(review.user_id, review.approved, review.institution, review.note);
+  });
+  redirect(`/admin/constancias?revisada=${review.approved ? "aprobada" : "rechazada"}`);
 }
 
 /** Manda un error de prueba a Sentry para comprobar que el monitoreo funciona (solo el equipo). */

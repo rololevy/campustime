@@ -87,6 +87,28 @@ export async function listCampuses(institutionId: string): Promise<CampusOption[
   return data ?? [];
 }
 
+export type InstitutionChoice = { id: string; label: string; campuses: CampusOption[] };
+
+/** Universidades activas con sus sedes, para acreditarse con una constancia. */
+export async function listInstitutionChoices(): Promise<InstitutionChoice[]> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("institutions")
+    .select("id, name, short_name, campuses(id, name, status)")
+    .eq("status", "active")
+    .order("name")
+    .returns<{ id: string; name: string; short_name: string | null; campuses: { id: string; name: string; status: string }[] }[]>();
+  if (error) console.error("[acreditación] institutions:", error.message);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    label: row.short_name && row.short_name !== row.name ? `${row.name} (${row.short_name})` : row.name,
+    campuses: row.campuses
+      .filter((campus) => campus.status === "active")
+      .map((campus) => ({ id: campus.id, name: campus.name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "es")),
+  }));
+}
+
 export async function updateProfile(userId: string, displayName: string, roleType: string): Promise<Result> {
   const supabase = await createServerSupabase();
   const { error } = await supabase

@@ -11,6 +11,7 @@ import {
   domainDecisionAction,
   inviteWaitlistAction,
   resolveReportAction,
+  reviewDocumentAction,
   sentryTestAction,
   setSuspensionAction,
   settleDisputeAction,
@@ -204,6 +205,39 @@ export function DomainDecision({ domain, institutions }: { domain: string; insti
       <p className="text-xs text-muted">
         Si la universidad todavía no está en la lista, hay que cargarla primero desde Supabase (en un PR con migración).
       </p>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/**
+ * Aprobar (acredita a la persona) o rechazar una constancia. El mensaje es
+ * obligatorio para rechazar y le llega a la persona; no se pierde si falla.
+ */
+export function DocumentDecision({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState(reviewDocumentAction, idle);
+  const formKey = useFormKey(state);
+  const [note, setNote] = useState("");
+  const noteId = useId();
+  const canReject = note.trim().length >= 5;
+  return (
+    <form key={formKey} action={action} className="space-y-3">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="note" value={note} />
+      <div className="space-y-1">
+        <label htmlFor={noteId} className="block text-xs font-medium text-muted">
+          Mensaje para {name} (le llega por mail; obligatorio si rechazás)
+        </label>
+        <textarea id={noteId} value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={300} className={field} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" name="decision" value="approve" disabled={pending} className={primary}>
+          Aprobar y acreditar
+        </button>
+        <button type="submit" name="decision" value="reject" disabled={pending || !canReject} className={secondary}>
+          Rechazar
+        </button>
+      </div>
       <Feedback state={state} />
     </form>
   );

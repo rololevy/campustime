@@ -49,7 +49,9 @@ export default function PrivacyPage() {
               tus horarios.
             </li>
             <li>
-              <strong className={strong}>Tu acreditación:</strong> el email institucional que verificás y la universidad y sede que corresponden.
+              <strong className={strong}>Tu acreditación:</strong> el email institucional que verificás y la universidad y sede que corresponden. Si te
+              acreditás con una constancia: el archivo que subís (puede mostrar tu DNI o tu número de legajo) solo hasta que lo revisamos, el resultado de
+              la revisión y una huella del archivo (un código que no permite reconstruirlo) para que la misma constancia no acredite otra cuenta.
             </li>
             <li>
               <strong className={strong}>Tu actividad:</strong> clases pedidas y dadas (fecha, duración, mensaje y link de la videollamada), mensajes del
@@ -64,7 +66,10 @@ export default function PrivacyPage() {
               proveedores al prestar el servicio (como la dirección IP) y los reportes de errores del sitio.
             </li>
           </ul>
-          <p>No pedimos DNI, teléfono ni domicilio, y no usamos cookies de publicidad ni de seguimiento.</p>
+          <p>
+            No te pedimos DNI, teléfono ni domicilio (si una constancia los muestra, se borra apenas la revisamos), y no usamos cookies de publicidad ni
+            de seguimiento.
+          </p>
         </section>
 
         <section>
@@ -95,6 +100,10 @@ export default function PrivacyPage() {
             </li>
             <li>El equipo lee los comentarios que nos mandás, con tu nombre pero sin tu email, y te puede responder por la app y por mail.</li>
             <li>
+              Si mandás una constancia, la ve solo quien administra {siteConfig.name} (con verificación en dos pasos), para decidir. Nadie más puede
+              abrirla, ni siquiera vos después de subirla.
+            </li>
+            <li>
               Quien opera {siteConfig.name} tiene acceso técnico a la base de datos y lo usa solo para mantenimiento, seguridad o si lo exige la ley.
             </li>
           </ul>
@@ -112,7 +121,8 @@ export default function PrivacyPage() {
           <h2>Dónde se guardan y quiénes nos ayudan</h2>
           <ul>
             <li>
-              <strong className={strong}>Supabase</strong>: base de datos, ingreso y chat en tiempo real, con servidores en São Paulo, Brasil.
+              <strong className={strong}>Supabase</strong>: base de datos, ingreso, chat en tiempo real y archivos (las constancias mientras se revisan),
+              con servidores en São Paulo, Brasil.
             </li>
             <li>
               <strong className={strong}>Vercel</strong>: alojamiento del sitio, con servidores en São Paulo y una red de distribución que incluye Estados
@@ -153,6 +163,10 @@ export default function PrivacyPage() {
               comentarios que nos mandaste y el registro de acciones de moderación.
             </li>
             <li>Los datos de la lista de espera, hasta doce meses después de que abramos la beta, o hasta que borres tu cuenta.</li>
+            <li>
+              El archivo de una constancia, hasta que la revisamos. Si en 30 días nadie la revisó, la descartamos y también se borra. El resultado (aprobada
+              o rechazada, con el motivo) se guarda mientras tengas tu cuenta.
+            </li>
             <li>
               Las copias de seguridad cifradas se guardan 30 días: si borrás tu cuenta, tus datos desaparecen también de ellas a más tardar 30 días después.
             </li>

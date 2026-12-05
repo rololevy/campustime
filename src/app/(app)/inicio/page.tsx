@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { listCampuses } from "@/server/accreditation";
+import { listCampuses, listInstitutionChoices } from "@/server/accreditation";
 import { getMyStaffRole } from "@/server/admin";
 import { countPending } from "@/lib/sessions";
 import { requireMember } from "@/server/auth";
 import { requestTime } from "@/server/clock";
 import { listMyAvailability } from "@/server/availability";
 import { getMyCredits } from "@/server/credits";
+import { listMyDocumentRequests } from "@/server/documents";
 import { listBlocked } from "@/server/moderation";
 import { listMySessions } from "@/server/sessions";
 import { listCategories, listMySkills } from "@/server/skills";
@@ -17,6 +18,7 @@ import { UnblockButton } from "../_components/block-controls";
 
 import { AvailabilitySection } from "./_components/availability-section";
 import { CreditsSection } from "./_components/credits-section";
+import { DocumentRequestForm, PendingDocument } from "./_components/document-request";
 import { AccreditationForm, CampusPicker, DomainRequestForm, ProfileForm } from "./_components/forms";
 import { SkillsSection } from "./_components/skills-section";
 
@@ -34,6 +36,7 @@ export default function HomePage() {
 }
 
 const section = "rounded-2xl border border-border p-6";
+const sentOn = new Intl.DateTimeFormat("es-AR", { dateStyle: "long", timeZone: "America/Argentina/Buenos_Aires" });
 
 async function Home() {
   const user = await requireMember("/inicio");
@@ -55,6 +58,10 @@ async function Home() {
     listBlocked(),
     getMyStaffRole(),
   ]);
+  // Sin acreditación activa: también se puede acreditar con una constancia.
+  const [documents, institutions] =
+    active.length === 0 ? await Promise.all([listMyDocumentRequests(), listInstitutionChoices()]) : [[], []];
+  const latestDocument = documents[0];
   const pendingSessions = countPending(sessions, await requestTime());
   const firstName = user.displayName.split(" ")[0];
 
@@ -108,7 +115,7 @@ async function Home() {
           <div key={a.id} className="mt-3">
             <p className="text-muted">
               <span className="font-medium text-success">✓ Acreditado</span> en {a.institution}
-              {a.campus ? ` – ${a.campus}` : ""} <span className="text-sm">({a.email})</span>
+              {a.campus ? ` – ${a.campus}` : ""} <span className="text-sm">({a.email ?? "con constancia"})</span>
             </p>
             {campusOptions.has(a.id) ? (
               <CampusPicker affiliationId={a.id} institution={a.institution ?? ""} campuses={campusOptions.get(a.id) ?? []} />
@@ -117,7 +124,7 @@ async function Home() {
         ))}
 
         {pending.map((a) => (
-          <DomainRequestForm key={a.id} domain={a.email.split("@")[1] ?? ""} />
+          <DomainRequestForm key={a.id} domain={a.email?.split("@")[1] ?? ""} />
         ))}
 
         {active.length === 0 && pending.length === 0 ? (
@@ -128,6 +135,39 @@ async function Home() {
             </p>
             <AccreditationForm />
           </div>
+        ) : null}
+
+        {active.length === 0 && latestDocument?.status === "pending" ? (
+          <PendingDocument
+            id={latestDocument.id}
+            institution={latestDocument.campus ? `${latestDocument.institution} – ${latestDocument.campus}` : latestDocument.institution}
+            sentOn={sentOn.format(new Date(latestDocument.created_at))}
+          />
+        ) : null}
+        {active.length === 0 && latestDocument?.status !== "pending" ? (
+          <details
+            className="mt-5 rounded-xl border border-border p-4"
+            open={latestDocument?.status === "rejected" || latestDocument?.status === "expired" ? true : undefined}
+          >
+            <summary className="cursor-pointer font-medium">¿No tenés email institucional? Acreditate con una constancia</summary>
+            <div className="mt-4 space-y-4">
+              {latestDocument?.status === "rejected" ? (
+                <p className="rounded-xl bg-surface p-4 text-sm">
+                  <span className="font-medium">No pudimos aprobar tu constancia</span>
+                  {latestDocument.note ? `: ${latestDocument.note}` : "."} Podés mandar otra.
+                </p>
+              ) : null}
+              {latestDocument?.status === "expired" ? (
+                <p className="rounded-xl bg-surface p-4 text-sm">
+                  Tu constancia anterior venció sin que la revisáramos. Perdón: mandala de nuevo.
+                </p>
+              ) : null}
+              <p className="text-sm text-muted">
+                Si tu universidad no te da un email, o todavía no lo reconocemos, subí una constancia y la revisamos a mano.
+              </p>
+              <DocumentRequestForm institutions={institutions} />
+            </div>
+          </details>
         ) : null}
       </section>
 

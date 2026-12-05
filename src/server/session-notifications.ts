@@ -7,6 +7,7 @@ import {
   creditsAdjustedEmail,
   disputeModerationEmail,
   disputeSettledEmail,
+  documentReviewedEmail,
   domainApprovedEmail,
   donationEmail,
   feedbackReplyEmail,
@@ -185,6 +186,16 @@ export async function notifyDomainApproved(domain: string): Promise<void> {
     }
   } catch (error) {
     reportError("email-dominio", error, { domain });
+  }
+}
+
+/** Le avisa a la persona cómo terminó la revisión de su constancia. */
+export async function notifyDocumentReviewed(userId: string, approved: boolean, institution: string, note: string | null): Promise<void> {
+  try {
+    const to = await emailOf(userId);
+    if (to) await sendEmail(documentReviewedEmail({ to, approved, institution, note }));
+  } catch (error) {
+    reportError("email-constancia", error, { userId });
   }
 }
 

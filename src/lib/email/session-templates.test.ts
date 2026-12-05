@@ -4,6 +4,7 @@ import {
   accountDeletedEmail,
   creditsAdjustedEmail,
   disputeSettledEmail,
+  documentReviewedEmail,
   domainApprovedEmail,
   donationEmail,
   escapeHtml,
@@ -131,5 +132,23 @@ describe("creditsAdjustedEmail", () => {
     expect(added.text).toContain("3,5 créditos");
     const removed = creditsAdjustedEmail({ to: "lu@example.com", minutes: -60, reason: "Bono duplicado", balance: "1 crédito" });
     expect(removed.subject).toBe("Descontamos 1 crédito de tu cuenta de CampusTime");
+  });
+});
+
+describe("documentReviewedEmail", () => {
+  it("al aprobar dice dónde quedó acreditada y que el archivo se borró", () => {
+    const email = documentReviewedEmail({ to: "lu@example.com", approved: true, institution: "UNRC" });
+    expect(email.subject).toBe("Aprobamos tu constancia: ya estás en CampusTime");
+    expect(email.text).toContain("tu acreditación en UNRC ya está activa");
+    expect(email.text).toContain("Ya borramos el archivo");
+    expect(email.text).toContain("/inicio");
+  });
+
+  it("al rechazar cita el motivo, escapado, e invita a mandar otra", () => {
+    const email = documentReviewedEmail({ to: "lu@example.com", approved: false, institution: "UBA", note: "No se ve tu <b>nombre</b>" });
+    expect(email.subject).toBe("No pudimos aprobar tu constancia");
+    expect(email.text).toContain('El motivo: "No se ve tu <b>nombre</b>"');
+    expect(email.html).not.toContain("<b>nombre");
+    expect(email.text).toContain("Podés mandar otra");
   });
 });
