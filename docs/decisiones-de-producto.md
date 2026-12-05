@@ -328,7 +328,7 @@ Al entrar, se pide aceptarla de nuevo.
 **Decisiones:**
 
 - **Ninguna universidad es la de arranque.** El plan original empezaba por la UTN y eso quedó descartado. Los textos, los ejemplos y el catálogo no se atan a ninguna universidad.
-- **La beta se abre de una, sin olas.** Al prender `betaOpen` se invita a toda la lista de espera. El tope diario de invitaciones ([sección 12](#12-beta-abierta-invitaciones-y-métricas-2026-12-08)) queda solo para cuidar el cupo de emails.
+- **La beta se abre de una, sin olas.** Al prender `betaOpen` se invita a toda la lista de espera. Se abrió el 2026-12-05. El tope diario de invitaciones ([sección 12](#12-beta-abierta-invitaciones-y-métricas-2026-12-08)) queda solo para cuidar el cupo de emails.
 - **La apertura no depende de presentar el proyecto ante una universidad.**
 
 **Catálogo por área de estudio** (migración `20261211120000_national_catalog.sql`):
@@ -369,4 +369,4 @@ Esas personas pueden usar "Sumá tu universidad" o, cuando exista, la verificaci
 
 **Si un dominio está mal o falta uno.** Se corrige desde el panel (`/admin/dominios`) cuando alguien lo pide, o con una migración nueva. Un dominio que no coincide con ningún email no rompe nada.
 
-**Quien ya esperaba.** La migración acredita a quien tenía una afiliación pendiente con uno de estos dominios, igual que cuando el equipo aprueba un dominio, y deja aprobado su pedido de "Sumá tu universidad". No se manda ningún email: lo ve al entrar.
+**Quien ya esperaba.** La migración acredita a quien tenía una afiliación pendiente con uno de estos dominios, igual que cuando el equipo aprueba un dominio, y deja aprobado su pedido de "Sumá tu universidad". A diferencia del panel, que le manda un email a quien pidió el dominio (`notifyDomainApproved`), la migración no avisa: la persona lo ve al entrar. Al aplicarla no había nadie esperando, ni en staging ni en prod.

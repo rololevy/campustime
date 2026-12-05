@@ -31,5 +31,5 @@ export const siteConfig = {
    * espera. La app funciona igual en los dos casos; esto cambia solo la portada.
    * Al abrir, avisá a la lista de espera desde /admin/lista-de-espera.
    */
-  betaOpen: false as boolean,
+  betaOpen: true as boolean,
 } as const;
