@@ -404,3 +404,21 @@ Esas personas pueden usar "Sumá tu universidad" o, cuando exista, la verificaci
 - **Versión del día siguiente:** la `2026-12-05` ya estaba usada y la versión es una fecha, así que esta queda como `2026-12-06`.
 
 **Pendiente.** No hay revalidación anual: una acreditación con constancia no vence. Queda para cuando haga falta (estaba en la fase 6 del plan, junto con la del email).
+
+## 18. Recordatorio de las clases del día siguiente (2026-12-14)
+
+**Qué.** Todos los días a las 9 de la mañana (hora de Argentina), cada persona con una clase aceptada para el día siguiente recibe un mail. Es uno solo por persona, aunque tenga varias clases: para cada una dice qué, con quién, a qué hora y el link de la videollamada, y recuerda que, si no va a poder, avise por el chat y la cancele desde Sesiones.
+
+**Por qué.** Estaba en el plan (las tareas de la Fase 2) y había quedado afuera. Sin recordatorio, una clase acordada con días de anticipación se olvida, y eso baja "pedidos que terminan en clase" (meta ≥ 50 %).
+
+**Cómo:**
+
+- **El disparador:** un cron de Vercel (`vercel.json`; el plan Hobby permite uno por día y puede correr en cualquier momento de esa hora) llama a `/api/jobs/recordatorios`.
+- **El secreto:** Vercel manda `Authorization: Bearer <CRON_SECRET>`. Sin `CRON_SECRET` configurado, la ruta responde 503 y no manda nada; con otro valor, 401.
+- **Sin duplicados:** la base marca cada clase al tomarla (`sessions.reminder_sent_at`, función `claim_session_reminders`, solo para el servidor). Si el cron corre dos veces, la segunda no encuentra nada.
+- **Qué entra:** solo clases aceptadas que empiezan al día siguiente, de 00:00 a 00:00 de Argentina. Se saltean las de personas suspendidas. Las que se aceptan después de las 9 para el día siguiente no tienen recordatorio: se acordaron hace un rato.
+- **Si un mail falla:** va a Sentry y no se reintenta. Al día siguiente la clase ya pasó.
+
+**Cupo de emails.** Hasta dos mails por clase (menos si alguien tiene varias), dentro del cupo diario de Brevo compartido con los códigos de ingreso.
+
+**Privacidad.** No hace falta cambiar la política: ya dice que mandamos emails sobre la actividad de cada persona.

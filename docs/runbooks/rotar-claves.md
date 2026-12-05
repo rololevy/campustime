@@ -26,6 +26,7 @@ Si la clave se filtró, el orden es el mismo pero sin esperar: un minuto con la 
 | Clave API de Brevo | Vercel: `BREVO_API_KEY` (avisos por mail) | Brevo → SMTP & API → API Keys | Mandar mails como CampusTime y gastar el cupo |
 | Clave SMTP de Brevo | Supabase Auth (códigos de ingreso), en prod y staging | Brevo → SMTP & API → SMTP | Lo mismo, desde el SMTP |
 | Secreto de Turnstile | Vercel: `TURNSTILE_SECRET_KEY` y Supabase Auth → Attack Protection | Cloudflare → Turnstile → el widget | Saltear la protección anti-bots |
+| Secreto de los cron jobs (`CRON_SECRET`) | Vercel (lo manda el cron diario de recordatorios) | Se inventa: largo y al azar, desde el gestor de contraseñas | Disparar los recordatorios a mano: no duplica mails (cada clase se recuerda una vez), pero conviene rotarlo |
 | Secreto de OAuth de Google | Supabase Auth → Providers → Google | Google Cloud Console (cuenta del proyecto) → Credentials | Hacerse pasar por la app ante Google |
 | Token de Sentry (`SENTRY_AUTH_TOKEN`) | Vercel (subida de source maps) | Sentry → Settings → Auth Tokens | Subir archivos o leer datos del proyecto en Sentry |
 | DSN de Sentry | Vercel: `NEXT_PUBLIC_SENTRY_DSN` | Sentry → Project → Client Keys | Es pública. Solo se rota si alguien manda basura y gasta el cupo |
@@ -90,6 +91,12 @@ La app no la usa (habla con Supabase por la API); solo la usan los backups.
 3. Verificar dos cosas:
    - pedir un código de ingreso;
    - anotarse en la lista de espera con un email de prueba (si la portada todavía la muestra).
+
+### Secreto de los cron jobs
+
+1. Generá uno nuevo en el gestor de contraseñas (largo y al azar).
+2. Vercel → Settings → Environment Variables → `CRON_SECRET` (Production) → pegar el nuevo → **Redeploy**. El cron usa siempre el valor vigente, así que no hay que tocar nada más.
+3. Verificar: `curl -i https://campustime.com.ar/api/jobs/recordatorios` sin el header tiene que responder 401.
 
 ### OAuth de Google
 
