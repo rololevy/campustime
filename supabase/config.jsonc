@@ -135,15 +135,15 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Bucket privado de las constancias (lo crea también la migración
+    // 20261213120000_document_verification.sql en staging y prod).
+    "buckets": {
+      "constancias": {
+        "public": false,
+        "file_size_limit": "4MiB",
+        "allowed_mime_types": ["application/pdf", "image/jpeg", "image/png"]
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {

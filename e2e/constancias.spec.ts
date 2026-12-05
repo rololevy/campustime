@@ -23,7 +23,8 @@ test("sin email institucional: sube una constancia, el panel la aprueba y queda 
   // Un archivo que dice ser PDF pero no lo es: lo frena el servidor y la universidad elegida no se pierde.
   await page.getByLabel("Tu constancia").setInputFiles({ name: "constancia.pdf", mimeType: "application/pdf", buffer: Buffer.from("<html>no</html>") });
   await page.getByRole("button", { name: "Mandar la constancia" }).click();
-  await expect(page.getByRole("alert")).toContainText("Subí un PDF o una foto");
+  // (Scoped: Next.js tiene su propio role="alert" para anunciar cambios de página.)
+  await expect(page.locator("details").getByRole("alert")).toContainText("Subí un PDF o una foto");
   await expect(page.getByLabel("Universidad", { exact: true })).toHaveValue(/[0-9a-f-]{36}/);
   expect(await filesOf(lu.id)).toEqual([]);
 
