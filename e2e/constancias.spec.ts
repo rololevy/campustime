@@ -30,7 +30,7 @@ test("sin email institucional: sube una constancia, el panel la aprueba y queda 
 
   await page.getByLabel("Tu constancia").setInputFiles(pdf());
   await page.getByRole("button", { name: "Mandar la constancia" }).click();
-  await expect(page.getByText("Tu constancia está en revisión")).toContainText("UNRC");
+  await expect(page.locator("p").filter({ hasText: "Tu constancia está en revisión" })).toContainText("UNRC");
   expect(await filesOf(lu.id)).toHaveLength(1);
 
   // El panel (admin con el segundo paso) la ve con un link temporal y la aprueba.
@@ -76,7 +76,7 @@ test("se puede cancelar el pedido y el archivo se borra", async ({ browser }) =>
   await page.getByLabel("Sede").selectOption({ label: "Facultad Regional General Pacheco" });
   await page.getByLabel("Tu constancia").setInputFiles(pdf());
   await page.getByRole("button", { name: "Mandar la constancia" }).click();
-  await expect(page.getByText("Tu constancia está en revisión")).toContainText("UTN – Facultad Regional General Pacheco");
+  await expect(page.locator("p").filter({ hasText: "Tu constancia está en revisión" })).toContainText("UTN – Facultad Regional General Pacheco");
 
   await page.getByRole("button", { name: "Cancelar el pedido" }).click();
   await expect(page.getByText("¿No tenés email institucional? Acreditate con una constancia")).toBeVisible();
