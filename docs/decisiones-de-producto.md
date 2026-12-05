@@ -347,3 +347,26 @@ Al entrar, se pide aceptarla de nuevo.
 Si un día se agota, los códigos por email no llegan hasta el día siguiente; entrar con Google sigue funcionando. Si pasa varios días seguidos, toca pasar a un plan pago.
 
 **Política de privacidad, versión `2026-12-05`.** Los datos de la lista de espera se guardan hasta doce meses después de que abra la beta. Antes decía "después del lanzamiento en tu universidad", que suponía abrir universidad por universidad. Al entrar, se pide aceptarla de nuevo.
+
+## 16. Todas las universidades registradas (2026-12-12)
+
+**Qué hay.** Las universidades e institutos universitarios del listado oficial de la Subsecretaría de Políticas Universitarias (diciembre de 2024), con sus dominios de email (migración `20261212120000_all_universities.sql`). Son 142 en total: las 29 que ya estaban y 113 nuevas. Quien verifica un email de cualquiera de ellas queda acreditada en el momento, sin esperar que el equipo apruebe el dominio.
+
+**Cómo se eligió cada dominio.** Es el del sitio oficial de la institución, y se verificó que:
+
+- **reciba email:** tiene registro MX;
+- **sea de esa institución:** el título del sitio la nombra o, si el sitio no lo muestra, una fuente oficial lo cita.
+
+Algunas tienen un segundo dominio verificado, porque su sitio redirige a él o porque lo usan para el email (por ejemplo, Siglo 21 con `ues21.edu.ar`). Todos incluyen subdominios, así que `alumnos.<dominio>` también funciona.
+
+**Qué quedó afuera:**
+
+- **Sin dominio propio confirmado:** el Instituto Universitario CIAS y el Instituto Universitario de Ciencias Empresariales.
+- **Sin email institucional:** el Instituto Universitario Provincial de Seguridad de Jujuy.
+- **Fuera del alcance:** la FLACSO, la sede Buenos Aires de la Universidad de Bologna, y los centros de investigación y formación profesional del listado.
+
+Esas personas pueden usar "Sumá tu universidad" o, cuando exista, la verificación por constancia.
+
+**Si un dominio está mal o falta uno.** Se corrige desde el panel (`/admin/dominios`) cuando alguien lo pide, o con una migración nueva. Un dominio que no coincide con ningún email no rompe nada.
+
+**Quien ya esperaba.** La migración acredita a quien tenía una afiliación pendiente con uno de estos dominios, igual que cuando el equipo aprueba un dominio, y deja aprobado su pedido de "Sumá tu universidad". No se manda ningún email: lo ve al entrar.

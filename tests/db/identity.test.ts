@@ -47,6 +47,22 @@ describe("resolve_email_domain", () => {
     expect(await resolve(db, "juan@mdp.edu.ar")).toEqual({ institution: "unmdp", campus: null });
   });
 
+  it("resuelve universidades de todo el país, también por su segundo dominio", async () => {
+    expect(await resolve(db, "ana@alumnos.unrc.edu.ar")).toEqual({ institution: "unrc", campus: null });
+    expect(await resolve(db, "ana@unju.edu.ar")).toEqual({ institution: "unju", campus: null });
+    expect(await resolve(db, "ana@ucasal.edu.ar")).toEqual({ institution: "ucasal", campus: null });
+    expect(await resolve(db, "ana@21.edu.ar")).toEqual({ institution: "siglo21", campus: null });
+    expect(await resolve(db, "ana@ues21.edu.ar")).toEqual({ institution: "siglo21", campus: null });
+    expect(await resolve(db, "ana@uflouniversidad.edu.ar")).toEqual({ institution: "uflo", campus: null });
+    expect(await resolve(db, "ana@upe.edu.ar")).toEqual({ institution: "unez", campus: null });
+    expect(await resolve(db, "ana@udelaciudad.edu.ar")).toEqual({ institution: "udelaciudad", campus: null });
+    // Dominios parecidos de instituciones distintas.
+    expect(await resolve(db, "ana@um.edu.ar")).toEqual({ institution: "umendoza", campus: null });
+    expect(await resolve(db, "ana@unm.edu.ar")).toEqual({ institution: "unm", campus: null });
+    expect(await resolve(db, "ana@una.edu.ar")).toEqual({ institution: "una", campus: null });
+    expect(await resolve(db, "ana@unla.edu.ar")).toEqual({ institution: "unla", campus: null });
+  });
+
   it("no confunde dominios que solo comparten el final", async () => {
     expect(await resolve(db, "ana@noutn.edu.ar")).toBeNull();
     expect(await resolve(db, "ana@frgputn.edu.ar")).toBeNull();
@@ -130,6 +146,29 @@ describe("integridad del catálogo institucional", () => {
       );
       expect(message, domain).toMatch(/check constraint|violates/i);
     }
+  });
+});
+
+describe("instituciones registradas", () => {
+  it("están todas las del listado oficial, cada una con al menos un dominio", async () => {
+    const { rows } = await db.query<{ kind: string; total: number; sin_dominio: number }>(
+      `select i.kind::text, count(*)::int as total,
+              count(*) filter (where not exists (select 1 from public.institution_domains d where d.institution_id = i.id))::int as sin_dominio
+         from public.institutions i group by i.kind order by i.kind`,
+    );
+    const byKind = Object.fromEntries(rows.map((r) => [r.kind, r]));
+    expect(byKind.universidad_nacional.total).toBeGreaterThanOrEqual(55);
+    expect(byKind.universidad_privada.total).toBeGreaterThanOrEqual(55);
+    expect(byKind.universidad_provincial.total).toBeGreaterThanOrEqual(6);
+    expect(byKind.instituto_universitario.total).toBeGreaterThanOrEqual(15);
+    for (const row of rows) expect(row.sin_dominio, row.kind).toBe(0);
+  });
+
+  it("ningún dominio registrado es un webmail", async () => {
+    const { rows } = await db.query(
+      "select d.domain from public.institution_domains d join private.webmail_domains w on w.domain = d.domain",
+    );
+    expect(rows).toEqual([]);
   });
 });
 

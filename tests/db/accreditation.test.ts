@@ -214,22 +214,22 @@ describe("Sumá tu universidad", () => {
   it("un dominio desconocido queda pendiente y se activa al aprobarlo", async () => {
     const ana = await createAuthUser(db);
     await inRollback(db, async (tx) => {
-      const email = `${unique()}@alumnos.unsj.edu.ar`;
+      const email = `${unique()}@alumnos.unficticia.edu.ar`;
       const code = await requestCode(tx, ana, email);
       expect(await verify(tx, ana, code)).toEqual({ status: "pending_domain", institution: null, campus: null });
 
       await switchTo(tx, user(ana));
-      await tx.query("select public.submit_domain_request('Universidad Nacional de San Juan', 'FCEFN')");
+      await tx.query("select public.submit_domain_request('Universidad Nacional Ficticia', 'Facultad de Ingeniería')");
       const own = await tx.query<{ domain: string; status: string }>("select domain, status from public.domain_requests");
-      expect(own.rows).toEqual([{ domain: "alumnos.unsj.edu.ar", status: "pending" }]);
+      expect(own.rows).toEqual([{ domain: "alumnos.unficticia.edu.ar", status: "pending" }]);
 
       await switchTo(tx, { role: "postgres" });
       const { rows } = await tx.query<{ id: string }>(
-        "insert into public.institutions (slug, name, short_name, kind, province) values ('unsj', 'Universidad Nacional de San Juan', 'UNSJ', 'universidad_nacional', 'San Juan') returning id",
+        "insert into public.institutions (slug, name, short_name, kind, province) values ('unficticia', 'Universidad Nacional Ficticia', 'UNF', 'universidad_nacional', 'San Juan') returning id",
       );
 
       await switchTo(tx, server);
-      const activated = await tx.query<{ n: number }>("select public.admin_approve_domain('unsj.edu.ar', $1) as n", [
+      const activated = await tx.query<{ n: number }>("select public.admin_approve_domain('unficticia.edu.ar', $1) as n", [
         rows[0].id,
       ]);
       expect(activated.rows[0].n).toBe(1);
