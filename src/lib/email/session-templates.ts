@@ -188,6 +188,25 @@ export function domainApprovedEmail(data: { to: string; domain: string }): Email
   ]);
 }
 
+/** Resultado de la revisión de una constancia. El mensaje del equipo se muestra escapado. */
+export function documentReviewedEmail(data: { to: string; approved: boolean; institution: string; note?: string | null }): Email {
+  const inicio = link(`Entrar a ${siteConfig.name}`, `${siteConfig.url}/inicio`);
+  if (data.approved) {
+    return build(data.to, `Aprobamos tu constancia: ya estás en ${siteConfig.name}`, [
+      p(`Revisamos tu constancia y tu acreditación en ${data.institution} ya está activa. Recibiste los créditos de bienvenida para tus primeras clases.`),
+      ...(data.note ? [quote("El equipo te dejó este mensaje", data.note)] : []),
+      p("Ya borramos el archivo que subiste."),
+      inicio,
+    ]);
+  }
+  return build(data.to, "No pudimos aprobar tu constancia", [
+    p(`Revisamos la constancia que mandaste para ${data.institution} y no la pudimos aprobar.`),
+    ...(data.note ? [quote("El motivo", data.note)] : []),
+    p("Podés mandar otra desde tu inicio. Ya borramos el archivo que subiste."),
+    inicio,
+  ]);
+}
+
 /** Confirmación de que se borró la cuenta. */
 export function accountDeletedEmail(to: string): Email {
   return build(to, `Borramos tu cuenta de ${siteConfig.name}`, [

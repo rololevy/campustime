@@ -69,6 +69,7 @@ export type Overview = Record<
   | "disputes_open"
   | "reports_open"
   | "domains_pending"
+  | "documents_pending"
   | "feedback_new"
   | "messages_7d"
   | "credits_in_users"

@@ -111,6 +111,12 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
   const newcomer = await signIn(browser, nueva);
   problems.push(...(await visit(newcomer, "/bienvenida")));
 
+  // Sin acreditar: el formulario para acreditarse con una constancia.
+  const sinEmail = await signIn(browser, await createPerson("Sol Sin Email", { accredited: false }));
+  problems.push(...(await visit(sinEmail, "/inicio")));
+  await sinEmail.getByText("¿No tenés email institucional? Acreditate con una constancia").click();
+  problems.push(...(await analyze(sinEmail, "/inicio: constancia")));
+
   expect(problems).toEqual([]);
 });
 
@@ -120,6 +126,17 @@ test("panel del equipo", async ({ browser }) => {
   // Alguien en la lista de espera, para ver la tabla y el formulario de invitaciones.
   const waiting = `e2e-accesible-${Math.random().toString(36).slice(2, 8)}@example.com`;
   const pia = await createPerson("Pía Accesible");
+  // Una constancia por revisar (sin archivo real: el panel avisa que no lo encuentra).
+  const tomi = await createPerson("Tomi Constancia", { accredited: false });
+  const { data: uba } = await admin.from("institutions").select("id").eq("slug", "uba").single();
+  await admin.from("document_requests").insert({
+    user_id: tomi.id,
+    institution_id: uba?.id,
+    file_path: `${tomi.id}/accesibilidad.pdf`,
+    file_type: "application/pdf",
+    file_size: 1000,
+    file_sha256: Array.from({ length: 64 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join(""),
+  });
   await admin.from("waitlist_entries").insert({ email: waiting, university_name: "Universidad E2E", consent_version: "2026-12-02" });
   const page = await signIn(browser, mod);
   const problems = await visit(page, "/admin/seguridad");
@@ -132,7 +149,7 @@ test("panel del equipo", async ({ browser }) => {
   await page.getByRole("button", { name: "Verificar" }).click();
   await expect(page).toHaveURL(/\/admin$/);
 
-  for (const path of ["/admin", "/admin/metricas", "/admin/reportes", "/admin/disputas", "/admin/comentarios", "/admin/dominios", "/admin/registro", "/admin/lista-de-espera"]) {
+  for (const path of ["/admin", "/admin/metricas", "/admin/reportes", "/admin/disputas", "/admin/comentarios", "/admin/dominios", "/admin/constancias", "/admin/registro", "/admin/lista-de-espera"]) {
     problems.push(...(await visit(page, path)));
   }
   await page.getByRole("button", { name: "Mandar invitaciones…" }).click();

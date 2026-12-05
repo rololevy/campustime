@@ -11,6 +11,7 @@ Recorren la app como una persona, en un Chromium real, contra el **build de prod
 | `pwa.spec.ts` | Manifiesto, íconos y criterios de instalación de Chrome. |
 | `creditos.spec.ts` | Ajuste de créditos desde el panel: buscar por email sin mostrarlo, sumar con motivo, no poder quitar de más y verlo en el historial de la persona. |
 | `comentarios.spec.ts` | Mandar un comentario desde el pie de página (recuerda la pantalla), responderlo desde el panel y ver la respuesta. |
+| `constancias.spec.ts` | Acreditarse con una constancia: el servidor frena un archivo que no es lo que dice, el panel la aprueba con el segundo paso, la persona queda acreditada con el bono y el archivo se borra. También cancelar el pedido. |
 | `lista-de-espera.spec.ts` | Una tanda de invitaciones desde el panel: invita por orden de inscripción y saltea a quien ya tiene cuenta. Las métricas cargan. |
 | `accesibilidad.spec.ts` | axe (WCAG 2.1 A y AA) en todas las pantallas, con datos y diálogos abiertos, en modo claro y oscuro. Falla ante problemas serios o críticos. |
 

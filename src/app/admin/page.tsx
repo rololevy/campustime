@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { after } from "next/server";
 import { Suspense } from "react";
 
 import { formatCredits } from "@/lib/credits";
 import { getOverview, requireStaff } from "@/server/admin";
+import { sweepDocumentFiles } from "@/server/documents";
 
 import { SentryTest } from "./_components/decision-forms";
 
@@ -21,6 +23,8 @@ export default function AdminHome() {
 
 async function Overview() {
   const { role } = await requireStaff("/admin");
+  // Borra los archivos de constancias ya revisadas, canceladas o vencidas que hayan quedado.
+  if (role === "admin") after(() => sweepDocumentFiles());
   const m = await getOverview();
   if (!m) return <p className="text-muted">No pudimos cargar las métricas.</p>;
 
@@ -28,7 +32,12 @@ async function Overview() {
     { label: "Reportes abiertos", value: m.reports_open, href: "/admin/reportes" },
     { label: "Disputas abiertas", value: m.disputes_open, href: "/admin/disputas" },
     { label: "Comentarios nuevos", value: m.feedback_new, href: "/admin/comentarios" },
-    ...(role === "admin" ? [{ label: "Dominios por revisar", value: m.domains_pending, href: "/admin/dominios" }] : []),
+    ...(role === "admin"
+      ? [
+          { label: "Dominios por revisar", value: m.domains_pending, href: "/admin/dominios" },
+          { label: "Constancias por revisar", value: m.documents_pending, href: "/admin/constancias" },
+        ]
+      : []),
   ];
   const groups = [
     {

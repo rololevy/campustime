@@ -41,7 +41,8 @@ export default function TermsPage() {
             <li>Personas de 18 años o más.</li>
             <li>
               Para pedir o dar clases tenés que acreditar que sos parte de una universidad (estudiante, docente o nodocente), verificando tu email
-              institucional.
+              institucional o, si no tenés, con una constancia que revisa el equipo. La constancia tiene que ser tuya, verdadera y reciente: usar una
+              ajena o adulterada es motivo de suspensión.
             </li>
             <li>Una cuenta por persona. Los datos que cargues tienen que ser verdaderos y tuyos.</li>
             <li>Sos responsable de lo que pase con tu cuenta: no compartas el acceso.</li>

@@ -8,6 +8,7 @@ import { accountDeletedEmail } from "@/lib/email/session-templates";
 import { reportError } from "@/lib/observability/report";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { sweepDocumentFiles } from "@/server/documents";
 
 import type { ActionState } from "../inicio/actions";
 
@@ -43,6 +44,8 @@ export async function deleteAccountAction(_previous: ActionState, formData: Form
 
   // El usuario ya no existe: se borran las cookies de sesión de este navegador.
   await supabase.auth.signOut({ scope: "local" });
+  // Si había una constancia en revisión, se canceló al borrar la cuenta: se borra su archivo.
+  after(() => sweepDocumentFiles());
   if (email) {
     after(async () => {
       try {

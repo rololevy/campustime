@@ -370,3 +370,37 @@ Esas personas pueden usar "Sumá tu universidad" o, cuando exista, la verificaci
 **Si un dominio está mal o falta uno.** Se corrige desde el panel (`/admin/dominios`) cuando alguien lo pide, o con una migración nueva. Un dominio que no coincide con ningún email no rompe nada.
 
 **Quien ya esperaba.** La migración acredita a quien tenía una afiliación pendiente con uno de estos dominios, igual que cuando el equipo aprueba un dominio, y deja aprobado su pedido de "Sumá tu universidad". A diferencia del panel, que le manda un email a quien pidió el dominio (`notifyDomainApproved`), la migración no avisa: la persona lo ve al entrar. Al aplicarla no había nadie esperando, ni en staging ni en prod.
+
+## 17. Acreditación con constancia (2026-12-13)
+
+**Para quién.** Para quien no puede verificar un email institucional: su universidad no se lo da, no lo usa, o el dominio todavía no está registrado. Sube una constancia y el equipo la revisa a mano. Es la verificación manual que el plan dejaba para más adelante; con la beta abierta a todo el país hacía falta ya.
+
+**Cómo es el pedido** (en `/inicio`, mientras no haya una acreditación activa):
+
+- Elige la universidad de la lista (y la sede, si la universidad tiene) y sube un PDF, JPG o PNG de hasta 4 MB.
+- Las fotos grandes se achican en el navegador antes de subirse (lado mayor de 2200 px). Vercel corta los pedidos de más de 4,5 MB.
+- El servidor mira los primeros bytes del archivo: el nombre o el tipo que dice el navegador no alcanzan.
+- Una sola constancia en revisión por persona, y hasta 5 pedidos cada 30 días.
+- La misma constancia no acredita dos cuentas: se guarda su SHA-256 (no permite reconstruir el archivo) y se rechaza si ya está en un pedido pendiente o aprobado de otra persona.
+- Se puede cancelar mientras está en revisión.
+
+**Dónde vive el archivo.** En un bucket privado de Supabase Storage (`constancias`), sin políticas: solo el servidor lo usa, con la clave secreta. Ni quien lo subió lo puede volver a abrir. Todo pasa por `src/lib/storage`, por si algún día cambia el proveedor.
+
+**Quién la revisa.** Solo admin, con el segundo paso, en `/admin/constancias`:
+
+- La ve con un link que dura 10 minutos.
+- Revisa que el nombre coincida con el del perfil, que sea de esa universidad y que sea reciente.
+- **Aprobar** crea una afiliación activa sin email (`method = 'document'`), con la sede si la eligió; sale el bono de bienvenida por el trigger de siempre.
+- **Rechazar** pide un motivo (de 5 a 300 caracteres), que le llega a la persona.
+- Nadie revisa su propio pedido. Cada decisión queda en el registro, sin datos de la constancia.
+
+**Cuándo se borra el archivo.** Apenas se decide, se cancela o se borra la cuenta. Lo que nadie revisó en 30 días vence (tarea diaria `expire-document-requests`) y su archivo se borra también. El borrado lo hace el servidor, que es el único que puede: corre después de cada decisión o cancelación y cada vez que un admin abre el panel. Si falla, queda para la próxima y el error va a Sentry.
+
+**Política de privacidad y términos, versión `2026-12-06`.**
+
+- **Privacidad:** suma el archivo (solo hasta que se revisa), la huella, quién lo ve y cuánto se guarda.
+- **Términos:** la constancia tiene que ser propia, verdadera y reciente; usar una ajena o adulterada es motivo de suspensión.
+- **Re-aceptación:** se pide aceptarlas de nuevo al entrar.
+- **Versión del día siguiente:** la `2026-12-05` ya estaba usada y la versión es una fecha, así que esta queda como `2026-12-06`.
+
+**Pendiente.** No hay revalidación anual: una acreditación con constancia no vence. Queda para cuando haga falta (estaba en la fase 6 del plan, junto con la del email).
