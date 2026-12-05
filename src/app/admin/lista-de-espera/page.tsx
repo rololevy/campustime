@@ -13,7 +13,7 @@ export default function WaitlistPage({ searchParams }: PageProps<"/admin/lista-d
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Lista de espera</h1>
         <p className="mt-1 text-sm text-muted">
-          Invitá por tandas a quienes se anotaron antes del lanzamiento. Les llega un email para entrar. A quienes ya tienen cuenta no se les escribe.
+          Invitá a quienes se anotaron antes del lanzamiento: les llega un email para entrar. A quienes ya tienen cuenta no se les escribe. Si son más que el tope del día, el resto se invita al día siguiente, porque el cupo de emails es compartido con los códigos de ingreso.
         </p>
       </div>
       <Suspense fallback={<p className="text-muted">Cargando…</p>}>

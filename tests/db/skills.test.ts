@@ -42,6 +42,18 @@ describe("search_skills", () => {
     expect((await search(db, "pyton"))[0]).toBe("python");
   });
 
+  it("encuentra materias de distintas carreras y sus nombres en otras universidades", async () => {
+    expect((await search(db, "anatomia"))[0]).toBe("anatomia");
+    expect((await search(db, "derecho civil"))[0]).toBe("derecho-civil");
+    expect((await search(db, "derecho laboral"))[0]).toBe("derecho-del-trabajo");
+    expect((await search(db, "contabilidad"))[0]).toBe("contabilidad");
+    expect((await search(db, "ipc"))[0]).toBe("introduccion-al-pensamiento-cientifico");
+    expect((await search(db, "calculo 1"))[0]).toBe("analisis-matematico-1");
+    expect((await search(db, "lsa"))[0]).toBe("lengua-de-senas-argentina");
+    // Mismo nombre en dos áreas: aparecen las dos.
+    expect(await search(db, "semiologia")).toEqual(expect.arrayContaining(["semiologia", "semiologia-medica"]));
+  });
+
   it("no devuelve resultados para textos sin relación o demasiado cortos", async () => {
     expect(await search(db, "zzzqqq")).toEqual([]);
     expect(await search(db, "a")).toEqual([]);
@@ -53,6 +65,45 @@ describe("search_skills", () => {
   });
 });
 
+describe("catálogo", () => {
+  it("ordena las materias por área de estudio, sin una categoría de una sola carrera", async () => {
+    const { rows } = await db.query<{ slug: string }>("select slug from public.skill_categories order by sort_order");
+    expect(rows.map((r) => r.slug)).toEqual([
+      "exactas-e-ingenieria",
+      "salud",
+      "sociales-y-humanidades",
+      "derecho",
+      "economicas",
+      "arquitectura-y-diseno",
+      "programacion",
+      "idiomas",
+      "herramientas",
+      "habilidades-academicas",
+      "arte-y-deporte",
+    ]);
+  });
+
+  it("cada área de estudio arranca con materias y las de siempre quedan en su área", async () => {
+    const { rows } = await db.query<{ slug: string; total: number }>(
+      `select c.slug, count(s.id)::integer as total
+         from public.skill_categories c left join public.skills s on s.category_id = c.id
+        group by c.slug`,
+    );
+    for (const row of rows) expect(row.total, row.slug).toBeGreaterThanOrEqual(3);
+
+    const moved = await db.query<{ slug: string; category: string }>(
+      `select s.slug, c.slug as category from public.skills s join public.skill_categories c on c.id = s.category_id
+        where s.slug in ('analisis-matematico-1', 'ingles-1', 'economia', 'legislacion') order by s.slug`,
+    );
+    expect(moved.rows).toEqual([
+      { slug: "analisis-matematico-1", category: "exactas-e-ingenieria" },
+      { slug: "economia", category: "economicas" },
+      { slug: "ingles-1", category: "idiomas" },
+      { slug: "legislacion", category: "derecho" },
+    ]);
+  });
+});
+
 describe("create_skill", () => {
   it("reutiliza una habilidad existente en vez de duplicarla", async () => {
     const ana = await createAuthUser(db);
@@ -61,7 +112,7 @@ describe("create_skill", () => {
       const created = [];
       for (const name of ["analisis matematico i", "  Análisis   Matemático I ", "AM1"]) {
         const { rows } = await tx.query<{ id: string }>(
-          "select public.create_skill($1, 'materias-basicas') as id",
+          "select public.create_skill($1, 'exactas-e-ingenieria') as id",
           [name],
         );
         created.push(rows[0].id);

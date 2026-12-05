@@ -101,7 +101,7 @@ export function WaitlistForm() {
             name="campusName"
             maxLength={120}
             defaultValue={values.campusName}
-            placeholder="Ej.: FR General Pacheco"
+            placeholder="Ej.: Facultad de Ingeniería"
             className={inputClass}
             {...errorProps("campusName")}
           />

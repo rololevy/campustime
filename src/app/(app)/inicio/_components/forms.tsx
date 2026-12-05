@@ -133,7 +133,7 @@ export function AccreditationForm() {
           inputMode="email"
           required
           defaultValue={emailState.step === "email" ? emailState.email : undefined}
-          placeholder="vos@alumnos.frgp.utn.edu.ar"
+          placeholder="vos@tu-universidad.edu.ar"
           className={inputClass}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "institutional-email-error" : "institutional-email-hint"}

@@ -241,7 +241,7 @@ La app funciona igual en los dos casos.
 
 **Invitaciones** (`/admin/lista-de-espera`, solo admin):
 
-- Se invita por tandas y por orden de inscripción, a todas o a las de una universidad.
+- Se invita por orden de inscripción, a todas o a las de una universidad. Al abrir se invita a toda la lista de una vez (ver [sección 15](#15-plataforma-nacional-sin-universidad-de-arranque-2026-12-11)); el tope diario solo reparte el envío si la lista lo supera.
 - A quien ya tiene cuenta (por el email con el que entra o por un email institucional verificado) no se le escribe.
 - **Tope:** 100 invitaciones cada 24 horas (`waitlist_invites_per_day`), porque el cupo diario de Brevo (300) es compartido con los códigos de ingreso y los avisos.
 - Si un email no sale, la persona vuelve a quedar pendiente y el error queda en Sentry.
@@ -322,3 +322,28 @@ Al entrar, se pide aceptarla de nuevo.
 - No se puede quitar más que lo disponible (saldo menos lo reservado para clases pedidas).
 - La persona recibe un mail con el monto, el motivo y su saldo nuevo, y lo ve en su historial como "Ajuste del equipo", con el motivo.
 - El registro del equipo guarda el monto y el motivo.
+
+## 15. Plataforma nacional, sin universidad de arranque (2026-12-11)
+
+**Decisiones:**
+
+- **Ninguna universidad es la de arranque.** El plan original empezaba por la UTN y eso quedó descartado. Los textos, los ejemplos y el catálogo no se atan a ninguna universidad.
+- **La beta se abre de una, sin olas.** Al prender `betaOpen` se invita a toda la lista de espera. El tope diario de invitaciones ([sección 12](#12-beta-abierta-invitaciones-y-métricas-2026-12-08)) queda solo para cuidar el cupo de emails.
+- **La apertura no depende de presentar el proyecto ante una universidad.**
+
+**Catálogo por área de estudio** (migración `20261211120000_national_catalog.sql`):
+
+- **Áreas:** exactas, naturales e ingeniería; salud; sociales y humanidades; derecho; económicas y administración; arquitectura y diseño. Siguen las categorías de programación, idiomas, herramientas, habilidades académicas, y arte y deporte.
+- **Qué pasó con "Materias básicas":** tenía el primer año de ingeniería de la UTN y pasó a ser el área de exactas e ingeniería. Inglés I y II se movieron a Idiomas, Economía a Económicas y Legislación a Derecho. Ninguna materia cambió de id, así que las habilidades que ya cargó la gente quedan igual.
+- **Materias nuevas:** se sumaron materias comunes de otras carreras, y los nombres que usan otras universidades se agregaron como alias. Por ejemplo, "Cálculo I" encuentra Análisis Matemático I.
+- **Es un punto de partida:** las materias que propone la gente se usan enseguida, sin esperar revisión.
+
+**Riesgo de abrir de una.** El cupo de Brevo (300 emails por día) es compartido entre:
+
+- los códigos de ingreso;
+- los códigos para verificar el email institucional;
+- los avisos.
+
+Si un día se agota, los códigos por email no llegan hasta el día siguiente; entrar con Google sigue funcionando. Si pasa varios días seguidos, toca pasar a un plan pago.
+
+**Política de privacidad, versión `2026-12-05`.** Los datos de la lista de espera se guardan hasta doce meses después de que abra la beta. Antes decía "después del lanzamiento en tu universidad", que suponía abrir universidad por universidad. Al entrar, se pide aceptarla de nuevo.

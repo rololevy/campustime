@@ -152,7 +152,7 @@ export default function PrivacyPage() {
               Se conservan sin tu identificación: los movimientos de créditos (para que los saldos del resto sigan en orden), los reportes que hiciste, los
               comentarios que nos mandaste y el registro de acciones de moderación.
             </li>
-            <li>Los datos de la lista de espera, hasta doce meses después del lanzamiento en tu universidad, o hasta que borres tu cuenta.</li>
+            <li>Los datos de la lista de espera, hasta doce meses después de que abramos la beta, o hasta que borres tu cuenta.</li>
             <li>
               Las copias de seguridad cifradas se guardan 30 días: si borrás tu cuenta, tus datos desaparecen también de ellas a más tardar 30 días después.
             </li>
