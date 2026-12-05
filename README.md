@@ -2,9 +2,9 @@
 
 Banco de tiempo para la comunidad universitaria argentina: cada hora que enseñás se convierte en un crédito para aprender de otra persona. Sin dinero de por medio.
 
-Arranca como beta en la UTN y está abierto a cualquier universidad: cada institución se suma con sus dominios de email, también los propios de cada sede o facultad.
+Es para cualquier universidad del país, sin una universidad de arranque: cada institución se suma con sus dominios de email, también los propios de cada sede o facultad.
 
-> **Estado:** Fase 0. Hay una landing con lista de espera y el núcleo de identidad institucional en la base (instituciones, sedes, dominios y perfiles).
+> **Estado:** lista para la beta abierta. Funciona el ciclo completo: acreditación con email institucional, búsqueda, clases con créditos, chat, reseñas, moderación y panel del equipo.
 
 ## Stack
 
@@ -75,7 +75,7 @@ docker run -p 3000:3000 -e SUPABASE_URL=... -e SUPABASE_SECRET_KEY=... campustim
 
 - [x] Completar `dataController`, `contactEmail` y `repositoryUrl` en [`src/config/site.ts`](src/config/site.ts). La política de privacidad los muestra.
 - [ ] Registrar la marca "CampusTime" en el INPI (clases 41, 42 y 45). No es obligatorio para lanzar, pero protege el nombre si el proyecto crece.
-- [ ] Confirmar con cada facultad regional qué dominio usan los emails de estudiantes y ajustar [la migración de referencia](supabase/migrations/20261124120200_reference_institutions.sql). FRGP ya está confirmada (`alumnos.frgp.utn.edu.ar`).
+- [ ] Confirmar qué dominio usan los emails de estudiantes en cada universidad registrada y corregir los que no coincidan, con una migración nueva o desde el panel ([migración de referencia](supabase/migrations/20261124120200_reference_institutions.sql)). Ya confirmado: UTN – FRGP (`alumnos.frgp.utn.edu.ar`).
 - [ ] Configurar Turnstile en producción.
 - [x] En GitHub, activar private vulnerability reporting, CodeQL y push protection de secret scanning.
 - [ ] Proteger la rama `main` para que no se pueda mergear con CI en rojo.
