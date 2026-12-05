@@ -4,7 +4,7 @@ Banco de tiempo para la comunidad universitaria argentina: cada hora que enseñ�
 
 Es para cualquier universidad del país, sin una universidad de arranque: cada institución se suma con sus dominios de email, también los propios de cada sede o facultad.
 
-> **Estado:** lista para la beta abierta. Funciona el ciclo completo: acreditación con email institucional, búsqueda, clases con créditos, chat, reseñas, moderación y panel del equipo.
+> **Estado:** beta abierta desde el 2026-12-05. Funciona el ciclo completo: acreditación con email institucional, búsqueda, clases con créditos, chat, reseñas, moderación y panel del equipo.
 
 ## Stack
 
