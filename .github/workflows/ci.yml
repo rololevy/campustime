@@ -84,6 +84,8 @@ jobs:
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
             echo "EMAIL_DELIVERY=log"
             echo "CRON_SECRET=e2e-cron-secret"
+            # Claves VAPID de prueba, nuevas en cada corrida (las notificaciones push quedan prendidas).
+            node -e "const k = require('web-push').generateVAPIDKeys(); console.log('VAPID_PUBLIC_KEY=' + k.publicKey); console.log('VAPID_PRIVATE_KEY=' + k.privateKey)"
           } >> "$GITHUB_ENV"
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium

@@ -63,6 +63,10 @@ export default function PrivacyPage() {
               tus horas, clases y materias, sin los nombres de quienes aprendieron con vos) junto con su código de verificación.
             </li>
             <li>
+              <strong className={strong}>Notificaciones:</strong> si las activás en un dispositivo, la dirección que tu navegador nos da para mandarle
+              avisos y las claves para cifrarlos.
+            </li>
+            <li>
               <strong className={strong}>Lista de espera:</strong> si te anotaste antes del lanzamiento, los datos de ese formulario.
             </li>
             <li>
@@ -82,6 +86,10 @@ export default function PrivacyPage() {
             <li>Hacer funcionar {siteConfig.name}: acreditarte, sugerirte personas, coordinar clases, el chat y los créditos.</li>
             <li>Cuidar la comunidad: revisar reportes, resolver disputas y evitar fraudes.</li>
             <li>Mandarte emails sobre tu actividad (pedidos, confirmaciones, avisos de moderación). No mandamos publicidad.</li>
+            <li>
+              Si activás las notificaciones, avisarte en ese dispositivo de mensajes nuevos y cambios en tus clases. El aviso de un mensaje muestra
+              quién te escribió y el comienzo del mensaje en la pantalla del dispositivo.
+            </li>
             <li>Leer y responder los comentarios que nos mandás, para mejorar el servicio.</li>
             <li>Emitir los certificados de horas enseñadas que pidas y permitir que quien los reciba compruebe que son auténticos.</li>
             <li>Estadísticas agregadas, sin identificarte, para mejorar el servicio.</li>
@@ -141,6 +149,10 @@ export default function PrivacyPage() {
               <strong className={strong}>Brevo</strong>: envío de emails, en la Unión Europea.
             </li>
             <li>
+              <strong className={strong}>El servicio de notificaciones de tu navegador</strong> (Google, Mozilla, Apple o Microsoft, según cuál uses),
+              solo si activás las notificaciones: recibe cada aviso cifrado y lo entrega a tu dispositivo, sin poder leerlo.
+            </li>
+            <li>
               <strong className={strong}>Cloudflare</strong>: dominio, verificación anti-bots (Turnstile), reenvío del email de contacto y copias de
               seguridad cifradas de la base (R2, en Estados Unidos).
             </li>
@@ -173,6 +185,9 @@ export default function PrivacyPage() {
             </li>
             <li>Los datos de la lista de espera, hasta doce meses después de que abramos la beta, o hasta que borres tu cuenta.</li>
             <li>Los certificados, mientras tengas tu cuenta. Si la borrás, se borran y dejan de poder verificarse.</li>
+            <li>
+              Lo de las notificaciones de un dispositivo, hasta que las desactives, salgas de la cuenta en ese dispositivo o el navegador las descarte.
+            </li>
             <li>
               El archivo de una constancia, hasta que la revisamos. Si en 30 días nadie la revisó, la descartamos y también se borra. El resultado (aprobada
               o rechazada, con el motivo) se guarda mientras tengas tu cuenta.

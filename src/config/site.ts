@@ -23,9 +23,9 @@ export const siteConfig = {
    * Versión vigente de los Términos y la Política de privacidad (fecha). Se guarda
    * con cada consentimiento; si cambia, se pide aceptar de nuevo al entrar.
    */
-  legalVersion: "2026-12-07",
+  legalVersion: "2026-12-08",
   /** Versión de la política que se registra en la lista de espera. */
-  privacyPolicyVersion: "2026-12-07",
+  privacyPolicyVersion: "2026-12-08",
   /**
    * Beta abierta: la portada invita a entrar en vez de anotarse en la lista de
    * espera. La app funciona igual en los dos casos; esto cambia solo la portada.

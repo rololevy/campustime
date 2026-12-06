@@ -458,3 +458,41 @@ No incluye los nombres de quienes aprendieron.
 - que se borra con la cuenta.
 
 La versión es una fecha y la `2026-12-06` ya estaba usada, así que esta queda como `2026-12-07`. Al entrar, se pide aceptarla de nuevo.
+
+## 20. Notificaciones push (2026-12-16)
+
+**Qué avisan.** A la otra persona:
+
+- **Mensaje nuevo:** quién escribió y el comienzo del texto. Lleva al chat, y los de la misma conversación se reemplazan en vez de apilarse.
+- **Cambios en una clase:** pedido, aceptada, rechazada, cancelada, confirmada por quien enseñó, reseña o disputa. Lleva a Sesiones. Va además del mail de siempre.
+
+**Cuándo no avisan.**
+
+- **Si la persona está en el chat:** si leyó la conversación en los últimos 2 minutos, no se le manda el aviso del mensaje.
+- **Personas suspendidas:** no reciben avisos.
+
+**Cómo se activan.**
+
+- **Por dispositivo:** se activan en `/cuenta` → Notificaciones. El navegador pide permiso.
+- **iPhone y iPad:** solo andan con la app instalada en la pantalla de inicio (iOS 16.4 o más nuevo), y la cuenta lo explica.
+- **Botón de prueba:** "Mandarme una de prueba".
+- **Mantenimiento:** `PushSync`, en el layout de la app, mantiene la suscripción al día cuando el navegador la cambia o se rotan las claves. Solo actúa si el permiso ya estaba dado y la persona no las desactivó en ese dispositivo.
+- **Al salir de la cuenta:** el dispositivo deja de recibir avisos. En una compu compartida, la próxima persona no tiene que ver los mensajes de la anterior.
+
+**Cómo funciona.**
+
+- **El service worker** (`public/sw.js`) solo maneja los avisos y no guarda páginas en caché. Solo lleva a rutas propias: un link a otro sitio termina en `/inicio`.
+- **El envío:** lo hace el servidor con `web-push` 3.6.7 y claves VAPID (`VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`, en runtime). Sin las claves, todo queda apagado y la cuenta dice que no está disponible.
+- **Los datos:** cada dispositivo es una fila de `push_subscriptions`, con como mucho 10 por persona.
+  - Solo se aceptan direcciones de los servicios de push de Google, Mozilla, Apple y Microsoft, así nadie puede hacer que el servidor mande pedidos a una dirección cualquiera.
+  - Las que el servicio da por borradas (404 o 410), o que fallan 5 veces seguidas, se borran.
+- **Cifrado:** el aviso va cifrado de punta a punta, así que el servicio de push del navegador no puede leerlo.
+
+**Política de privacidad, versión `2026-12-08`.** Suma:
+
+- la suscripción como dato guardado;
+- el uso, con la aclaración de que el aviso de un mensaje se ve en la pantalla del dispositivo;
+- el servicio de push del navegador como proveedor;
+- cuánto se guarda.
+
+Se pide aceptarla de nuevo. Las versiones van adelante del calendario porque cada una es una fecha y hubo varios cambios en pocos días; conviene que la revisión legal las consolide en una.

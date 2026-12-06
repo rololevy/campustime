@@ -6,6 +6,7 @@ import { LogoMark } from "../(public)/_components/logo";
 
 import { FeedbackLink } from "./_components/feedback-link";
 import { NavLinks } from "./_components/nav-links";
+import { PushSync } from "./_components/push-sync";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -22,6 +23,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <NavLinks />
         </div>
       </header>
+      <PushSync />
       <main id="contenido" className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
         {children}
       </main>

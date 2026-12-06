@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 
 /**
- * Manifiesto de la app instalable (PWA). Sin service worker: hoy no hace falta
- * para instalarla y evita servir páginas viejas en caché. Las notificaciones
- * push (Fase 6) lo van a sumar.
+ * Manifiesto de la app instalable (PWA). El service worker (`public/sw.js`)
+ * solo maneja las notificaciones push: no guarda páginas en caché, así nunca
+ * se sirve una versión vieja.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

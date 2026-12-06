@@ -13,6 +13,7 @@ Recorren la app como una persona, en un Chromium real, contra el **build de prod
 | `comentarios.spec.ts` | Mandar un comentario desde el pie de página (recuerda la pantalla), responderlo desde el panel y ver la respuesta. |
 | `constancias.spec.ts` | Acreditarse con una constancia: el servidor frena un archivo que no es lo que dice, el panel la aprueba con el segundo paso, la persona queda acreditada con el bono y el archivo se borra. También cancelar el pedido. |
 | `certificado.spec.ts` | Quien enseñó descarga el certificado (PDF) desde el historial; cualquiera, sin cuenta, lo verifica con el código; un código inexistente no se encuentra; quien no enseñó no puede descargarlo. |
+| `notificaciones.spec.ts` | La cuenta ofrece activar las notificaciones; el service worker se sirve sin caché, muestra el aviso que llega por push (entregado con las herramientas de Chromium) y nunca lleva a otro sitio. Salir de la cuenta sigue andando. |
 | `recordatorios.spec.ts` | El cron de recordatorios: rechaza sin el secreto, recuerda la clase aceptada de mañana y no la repite si corre de nuevo. |
 | `lista-de-espera.spec.ts` | Una tanda de invitaciones desde el panel: invita por orden de inscripción y saltea a quien ya tiene cuenta. Las métricas cargan. |
 | `accesibilidad.spec.ts` | axe (WCAG 2.1 A y AA) en todas las pantallas, con datos y diálogos abiertos, en modo claro y oscuro. Falla ante problemas serios o críticos. |

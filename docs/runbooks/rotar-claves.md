@@ -26,6 +26,7 @@ Si la clave se filtró, el orden es el mismo pero sin esperar: un minuto con la 
 | Clave API de Brevo | Vercel: `BREVO_API_KEY` (avisos por mail) | Brevo → SMTP & API → API Keys | Mandar mails como CampusTime y gastar el cupo |
 | Clave SMTP de Brevo | Supabase Auth (códigos de ingreso), en prod y staging | Brevo → SMTP & API → SMTP | Lo mismo, desde el SMTP |
 | Secreto de Turnstile | Vercel: `TURNSTILE_SECRET_KEY` y Supabase Auth → Attack Protection | Cloudflare → Turnstile → el widget | Saltear la protección anti-bots |
+| Claves VAPID (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) | Vercel (notificaciones push) | `npx web-push generate-vapid-keys`, en tu máquina | Con la privada se pueden mandar avisos a los dispositivos suscriptos (haciéndose pasar por CampusTime) |
 | Secreto de los cron jobs (`CRON_SECRET`) | Vercel (lo manda el cron diario de recordatorios) | Se inventa: largo y al azar, desde el gestor de contraseñas | Disparar los recordatorios a mano: no duplica mails (cada clase se recuerda una vez), pero conviene rotarlo |
 | Secreto de OAuth de Google | Supabase Auth → Providers → Google | Google Cloud Console (cuenta del proyecto) → Credentials | Hacerse pasar por la app ante Google |
 | Token de Sentry (`SENTRY_AUTH_TOKEN`) | Vercel (subida de source maps) | Sentry → Settings → Auth Tokens | Subir archivos o leer datos del proyecto en Sentry |
@@ -91,6 +92,13 @@ La app no la usa (habla con Supabase por la API); solo la usan los backups.
 3. Verificar dos cosas:
    - pedir un código de ingreso;
    - anotarse en la lista de espera con un email de prueba (si la portada todavía la muestra).
+
+### Claves VAPID (notificaciones push)
+
+1. En tu máquina: `npx web-push generate-vapid-keys`. Guardá la privada en el gestor.
+2. Vercel → Settings → Environment Variables → `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` (Production) → **Redeploy**.
+3. Las suscripciones viejas quedan atadas a la clave anterior. Cada dispositivo se vuelve a suscribir solo la próxima vez que se abre la app (ver `PushSync`); hasta entonces no recibe avisos. Las que el servicio rechaza se borran solas.
+4. Verificar: en `/cuenta`, activar y "Mandarme una de prueba".
 
 ### Secreto de los cron jobs
 

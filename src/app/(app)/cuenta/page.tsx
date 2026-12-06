@@ -4,13 +4,14 @@ import { Suspense } from "react";
 
 import { siteConfig } from "@/config/site";
 import { formatCredits } from "@/lib/credits";
+import { getPushConfig } from "@/lib/env";
 import { requireMember } from "@/server/auth";
 import { getMyCredits } from "@/server/credits";
 
-import { signOut } from "../../(auth)/ingresar/actions";
-
 import { DeleteAccount } from "./_components/delete-account";
 import { InstallApp } from "./_components/install-app";
+import { PushSettings } from "./_components/push-settings";
+import { SignOutButton } from "./_components/sign-out";
 
 export const metadata: Metadata = {
   title: "Tu cuenta",
@@ -85,15 +86,22 @@ async function Account() {
         <InstallApp />
       </section>
 
+      <section aria-labelledby="notificaciones" className={section}>
+        <h2 id="notificaciones" className="font-semibold">
+          Notificaciones
+        </h2>
+        <p className="text-sm text-muted">
+          Avisos en este dispositivo cuando te escriben o cuando cambia algo en tus clases (pedidos, respuestas, cancelaciones). Se activan por
+          separado en cada celular o compu.
+        </p>
+        <PushSettings publicKey={getPushConfig()?.publicKey ?? null} />
+      </section>
+
       <section aria-labelledby="sesion" className={section}>
         <h2 id="sesion" className="font-semibold">
           Sesión
         </h2>
-        <form action={signOut}>
-          <button type="submit" className={button}>
-            Salir de {siteConfig.name}
-          </button>
-        </form>
+        <SignOutButton label={`Salir de ${siteConfig.name}`} className={button} />
       </section>
 
       <section aria-labelledby="borrar" className={section}>
