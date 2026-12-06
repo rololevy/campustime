@@ -47,6 +47,7 @@ Respondé por escrito, en la bitácora:
    - créditos;
    - reportes y bloqueos;
    - comentarios;
+   - certificados de horas enseñadas (lo que dicen y su código);
    - constancias (el archivo, mientras se revisa, puede tener DNI o legajo);
    - lista de espera.
 

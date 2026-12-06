@@ -86,6 +86,28 @@ async function History({ searchParams }: { searchParams: PageProps<"/historial">
         ))}
       </dl>
 
+      {given.length > 0 ? (
+        <section aria-labelledby="certificado" className="flex flex-col gap-4 rounded-2xl bg-primary-soft p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 id="certificado" className="font-semibold">
+              Certificado de horas enseñadas
+            </h2>
+            <p className="mt-1 text-sm">
+              Un PDF con tus {formatDuration(minutes(given))} enseñadas, por materia, para presentar donde quieras. Tiene un código para que
+              cualquiera compruebe que es auténtico.
+            </p>
+          </div>
+          {/* Un link común (no <Link>): es una descarga, no una página. */}
+          <a
+            href="/historial/certificado"
+            download
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Descargar el certificado (PDF)
+          </a>
+        </section>
+      ) : null}
+
       <nav aria-label="Qué mostrar" className="flex flex-wrap gap-2">
         {VIEWS.map((v) => (
           <Link

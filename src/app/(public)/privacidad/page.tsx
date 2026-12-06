@@ -59,6 +59,10 @@ export default function PrivacyPage() {
               pantalla desde la que los mandaste).
             </li>
             <li>
+              <strong className={strong}>Certificados de horas enseñadas:</strong> si descargás uno, guardamos lo que dice (tu nombre, tu universidad,
+              tus horas, clases y materias, sin los nombres de quienes aprendieron con vos) junto con su código de verificación.
+            </li>
+            <li>
               <strong className={strong}>Lista de espera:</strong> si te anotaste antes del lanzamiento, los datos de ese formulario.
             </li>
             <li>
@@ -79,6 +83,7 @@ export default function PrivacyPage() {
             <li>Cuidar la comunidad: revisar reportes, resolver disputas y evitar fraudes.</li>
             <li>Mandarte emails sobre tu actividad (pedidos, confirmaciones, avisos de moderación). No mandamos publicidad.</li>
             <li>Leer y responder los comentarios que nos mandás, para mejorar el servicio.</li>
+            <li>Emitir los certificados de horas enseñadas que pidas y permitir que quien los reciba compruebe que son auténticos.</li>
             <li>Estadísticas agregadas, sin identificarte, para mejorar el servicio.</li>
           </ul>
           <p>No vendemos tus datos ni los cedemos a terceros para publicidad.</p>
@@ -95,6 +100,10 @@ export default function PrivacyPage() {
               <strong className={strong}>Tu email nunca se muestra</strong> a otras personas.
             </li>
             <li>Los mensajes los ven solo las dos personas de la conversación.</li>
+            <li>
+              Quien tenga el código de un certificado tuyo (por ejemplo, porque se lo diste) puede ver en el sitio lo que dice ese certificado, y nada
+              más.
+            </li>
             <li>
               Moderación ve los reportes, con una copia del mensaje o la reseña reportada, y los datos necesarios para resolver disputas. No lee los chats.
             </li>
@@ -163,6 +172,7 @@ export default function PrivacyPage() {
               comentarios que nos mandaste y el registro de acciones de moderación.
             </li>
             <li>Los datos de la lista de espera, hasta doce meses después de que abramos la beta, o hasta que borres tu cuenta.</li>
+            <li>Los certificados, mientras tengas tu cuenta. Si la borrás, se borran y dejan de poder verificarse.</li>
             <li>
               El archivo de una constancia, hasta que la revisamos. Si en 30 días nadie la revisó, la descartamos y también se borra. El resultado (aprobada
               o rechazada, con el motivo) se guarda mientras tengas tu cuenta.

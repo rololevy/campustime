@@ -47,7 +47,7 @@ async function visit(page: Page, path: string): Promise<string[]> {
 
 test("páginas públicas", async ({ page }) => {
   const problems: string[] = [];
-  for (const path of ["/", "/ingresar", "/privacidad", "/terminos", "/cuenta-borrada"]) problems.push(...(await visit(page, path)));
+  for (const path of ["/", "/ingresar", "/privacidad", "/terminos", "/cuenta-borrada", "/certificados", "/certificados/NOEXISTE"]) problems.push(...(await visit(page, path)));
   expect(problems).toEqual([]);
 });
 
@@ -110,6 +110,12 @@ test("páginas de la app con datos y diálogos abiertos", async ({ browser }) =>
 
   const newcomer = await signIn(browser, nueva);
   problems.push(...(await visit(newcomer, "/bienvenida")));
+
+  // Quien enseñó: la tarjeta del certificado en el historial y la página pública de verificación.
+  const teacher = await signIn(browser, teo);
+  problems.push(...(await visit(teacher, "/historial")));
+  const { data: certificate } = await (await apiAs(teo)).rpc("issue_teaching_certificate");
+  problems.push(...(await visit(teacher, `/certificados/${(certificate as { code: string }[])[0].code}`)));
 
   // Sin acreditar: el formulario para acreditarse con una constancia.
   const sinEmail = await signIn(browser, await createPerson("Sol Sin Email", { accredited: false }));
