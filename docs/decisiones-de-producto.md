@@ -422,3 +422,39 @@ Esas personas pueden usar "Sumá tu universidad" o, cuando exista, la verificaci
 **Cupo de emails.** Hasta dos mails por clase (menos si alguien tiene varias), dentro del cupo diario de Brevo compartido con los códigos de ingreso.
 
 **Privacidad.** No hace falta cambiar la política: ya dice que mandamos emails sobre la actividad de cada persona.
+
+## 19. Certificado de horas enseñadas (2026-12-15)
+
+**Qué.** Quien enseñó al menos una clase completada descarga desde `/historial` un PDF que certifica sus horas. El certificado incluye:
+
+- su nombre y su universidad (y sede);
+- cuántas horas, clases y personas;
+- el período, de la primera clase a la última;
+- una tabla por materia.
+
+No incluye los nombres de quienes aprendieron.
+
+**Por qué.** Es el incentivo para quien enseña, el lado más difícil de conseguir. El plan lo dejaba para después de la beta, pero sin docentes no hay intercambio.
+
+**Qué cuenta.** Solo las clases `completed` en las que la persona enseñó, es decir, las que las dos personas confirmaron o que nadie objetó en 72 horas. No cuentan las devueltas en una disputa, las canceladas ni las que dio como alumna.
+
+**Cómo se verifica.** Un PDF se puede falsificar, así que cada certificado tiene un código al azar:
+
+- **El código:** 20 caracteres de un alfabeto sin confundibles (sin 0, 1, I ni O), es decir, 100 bits: imposible de adivinar.
+- **Lo que se guarda:** la base guarda la "foto" de lo que dice el certificado (`teaching_certificates`). La página pública `/certificados/<código>` muestra esa foto. En `/certificados` se puede escribir el código, sin importar guiones ni mayúsculas.
+- **Reutilización:** si nada cambió desde el último certificado, se reutiliza el mismo código. Si cambió (una clase nueva, otro nombre o universidad), se emite otro, y los anteriores siguen verificando lo que decían en su fecha.
+- **Al borrar la cuenta:** los certificados se borran y dejan de verificarse.
+- **Límite:** 10 certificados nuevos por día por persona.
+
+**Qué aclara el certificado.** Que las horas son de clases virtuales confirmadas, y que CampusTime es un banco de tiempo entre personas: no es una institución educativa, y el certificado no es un título ni lo emite una universidad.
+
+**El PDF.** Se arma en el servidor con `pdf-lib`, que es JavaScript puro y anda igual en Vercel y en la imagen de Docker. Usa las fuentes estándar del PDF (Helvetica), que traen los caracteres del castellano; los que no pueden mostrar, como emojis o ideogramas, se sacan del texto. Ocupa una página A4, y si hay más de 12 materias, las últimas se agrupan como "Otras N materias".
+
+**Política de privacidad, versión `2026-12-07`.** Suma:
+
+- el certificado como dato guardado;
+- para qué se usa;
+- que quien tenga el código ve lo que dice;
+- que se borra con la cuenta.
+
+La versión es una fecha y la `2026-12-06` ya estaba usada, así que esta queda como `2026-12-07`. Al entrar, se pide aceptarla de nuevo.
