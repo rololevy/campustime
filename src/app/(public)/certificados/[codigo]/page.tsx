@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { siteConfig } from "@/config/site";
@@ -28,6 +29,8 @@ export default function CertificatePage({ params }: PageProps<"/certificados/[co
 }
 
 async function CertificateView({ params }: { params: PageProps<"/certificados/[codigo]">["params"] }) {
+  // Se busca en cada pedido (el cliente de Supabase no se puede prerenderizar).
+  await connection();
   const { codigo } = await params;
   const certificate = await findCertificate(codigo);
 

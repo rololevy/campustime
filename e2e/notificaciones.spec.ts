@@ -4,6 +4,10 @@ import { createPerson, deleteCreatedPeople, signIn } from "./support/people";
 
 test.afterAll(deleteCreatedPeople);
 
+// El "headless shell" que Playwright usa por defecto siempre niega las
+// notificaciones; el Chromium completo (headless nuevo) las permite.
+test.use({ channel: "chromium" });
+
 type Shown = { title: string; body: string; tag: string; url?: string };
 
 test("el service worker muestra los avisos push y solo lleva a rutas propias", async ({ browser, baseURL }) => {
