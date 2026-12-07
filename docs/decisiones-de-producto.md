@@ -226,7 +226,7 @@ Con throttling real (devtools), en esas páginas:
 Durante la beta hay que medir en producción con cuentas reales. Si no alcanza, estos son los primeros candidatos:
 
 - Sacar del `Suspense` los textos fijos. En `/cuenta` y en el chat, el elemento más grande es texto fijo.
-- Que el cliente de Supabase (unos 70 KB) se baje solo en el chat. Hoy se precarga desde los links al chat de los perfiles y de Sesiones.
+- ~~Que el cliente de Supabase (unos 70 KB) se baje solo en el chat.~~ Hecho (2026-12-07): el chat lo importa recién al montarse, así no viaja con la precarga de los links al chat.
 
 ## 12. Beta abierta, invitaciones y métricas (2026-12-08)
 

@@ -1,16 +1,21 @@
 "use client";
 
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 
 import { dayLabel, formatClock, linkify, MAX_MESSAGE_LENGTH, UNREAD_CHANGED_EVENT, type ChatMessage } from "@/lib/chat";
 import { localDate } from "@/lib/scheduling";
-import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 import { ReportButton } from "../../../_components/report-button";
 import { markReadAction, sendMessageAction } from "../../actions";
 
 const FALLBACK_REFRESH_MS = 15_000;
+
+async function loadSupabase(config: { url: string; publishableKey: string }) {
+  const { createBrowserSupabase } = await import("@/lib/supabase/browser");
+  return createBrowserSupabase(config);
+}
 
 type Props = {
   conversationId: string;
@@ -36,12 +41,16 @@ export function ChatRoom({ conversationId, other, canWrite, messages, nowMs, rea
   const inputId = useId();
 
   // Tiempo real: ante un mensaje nuevo, se vuelve a pedir la página al servidor.
+  // El cliente de Supabase (~70 KB) se baja recién acá: así no viaja con cada
+  // página que tiene un link al chat (Next precarga el código de esas rutas).
   useEffect(() => {
     if (!realtime) return;
-    const supabase = createBrowserSupabase(realtime);
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let supabase: Awaited<ReturnType<typeof loadSupabase>> | null = null;
+    let channel: RealtimeChannel | null = null;
     let cancelled = false;
     (async () => {
+      supabase = await loadSupabase(realtime);
+      if (cancelled) return;
       const { data } = await supabase.auth.getSession();
       if (cancelled || !data.session) return;
       await supabase.realtime.setAuth(data.session.access_token);
@@ -57,7 +66,7 @@ export function ChatRoom({ conversationId, other, canWrite, messages, nowMs, rea
     return () => {
       cancelled = true;
       setLive(false);
-      if (channel) void supabase.removeChannel(channel);
+      if (channel && supabase) void supabase.removeChannel(channel);
     };
   }, [conversationId, realtime, router]);
 
