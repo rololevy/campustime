@@ -47,7 +47,7 @@ async function visit(page: Page, path: string): Promise<string[]> {
 
 test("páginas públicas", async ({ page }) => {
   const problems: string[] = [];
-  for (const path of ["/", "/ingresar", "/privacidad", "/terminos", "/cuenta-borrada", "/certificados", "/certificados/NOEXISTE"]) problems.push(...(await visit(page, path)));
+  for (const path of ["/", "/ingresar", "/privacidad", "/terminos", "/cuenta-borrada", "/universidades", "/certificados", "/certificados/NOEXISTE"]) problems.push(...(await visit(page, path)));
   expect(problems).toEqual([]);
 });
 

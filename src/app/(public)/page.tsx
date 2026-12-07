@@ -285,7 +285,8 @@ const FAQ = [
       siteConfig.betaOpen
         ? "Entrá y verificá tu email institucional: si el dominio todavía no está registrado, nos pedís que sumemos tu universidad y te avisamos cuando esté."
         : "Anotate con el nombre de tu universidad y la sumamos registrando sus dominios de email."
-    } Si además quiere participar de forma oficial, puede tener sus propios moderadores.`,
+    } Si sos de una universidad y quieren participar, mirá la página para universidades.`,
+    link: { href: "/universidades", label: "Para universidades" },
   },
   {
     question: "¿Las sesiones son presenciales o virtuales?",
