@@ -19,13 +19,15 @@ import {
 import { CONTEXT_LABELS, REASON_LABELS, type ReportReason } from "@/lib/moderation";
 import { formatDuration, formatSessionWhen } from "@/lib/scheduling";
 import { reportError } from "@/lib/observability/report";
+import { sessionPush } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+import { pushToUsers } from "./push";
 import { SESSION_SELECT, toSessionItem } from "./sessions";
 
 /**
- * Avisa por email a la otra persona de la sesión (y a moderación si es una
- * disputa). Corre después de responder (`after`), así que nunca falla la acción:
+ * Avisa por email y por notificación push a la otra persona de la sesión (y a
+ * moderación si es una disputa). Corre después de responder (`after`), así que nunca falla la acción:
  * los errores solo se registran.
  */
 export async function notifySession(sessionId: string, event: SessionEvent, actorId: string): Promise<void> {
@@ -38,12 +40,17 @@ export async function notifySession(sessionId: string, event: SessionEvent, acto
     const session = toSessionItem(data as unknown as Parameters<typeof toSessionItem>[0], actorId);
     const raw = data as unknown as { teacher: { display_name: string } | null; learner: { display_name: string } | null };
     const actor = (session.role === "teacher" ? raw.teacher : raw.learner)?.display_name.trim() || "Alguien de CampusTime";
+    const when = formatSessionWhen(session.startsAt, session.durationMinutes);
+    // El push va en paralelo y nunca falla (registra sus errores): si el mail falla, el aviso igual llega.
+    const push = pushToUsers([session.otherId], sessionPush(event, actor, session.skillName, when, sessionId));
 
     const { data: recipient, error: userError } = await admin.auth.admin.getUserById(session.otherId);
     const to = recipient?.user?.email;
-    if (userError || !to) throw new Error(userError?.message ?? "la otra persona no tiene email");
+    if (userError || !to) {
+      await push;
+      throw new Error(userError?.message ?? "la otra persona no tiene email");
+    }
 
-    const when = formatSessionWhen(session.startsAt, session.durationMinutes);
     await sendEmail(
       sessionEmail(event, {
         to,
@@ -71,6 +78,7 @@ export async function notifySession(sessionId: string, event: SessionEvent, acto
         }),
       );
     }
+    await push;
   } catch (error) {
     reportError("email-sesion", error, { event, sessionId });
   }

@@ -1,10 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import * as z from "zod";
 
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import { getSessionUserId } from "@/server/auth";
+import { notifyNewMessage } from "@/server/push";
 import { markConversationRead, sendMessage, unreadMessagesCount } from "@/server/chat";
 
 import type { ActionState } from "../inicio/actions";
@@ -17,7 +19,8 @@ const bodySchema = z
   .max(MAX_MESSAGE_LENGTH, { error: `Usá como máximo ${MAX_MESSAGE_LENGTH} caracteres.` });
 
 export async function sendMessageAction(conversationId: string, body: string): Promise<ActionState> {
-  if (!(await getSessionUserId())) return { status: "error", message: "Tu sesión venció. Volvé a ingresar." };
+  const userId = await getSessionUserId();
+  if (!userId) return { status: "error", message: "Tu sesión venció. Volvé a ingresar." };
   const id = conversationIdSchema.safeParse(conversationId);
   if (!id.success) return { status: "error", message: "Conversación inválida." };
   const text = bodySchema.safeParse(body);
@@ -25,6 +28,7 @@ export async function sendMessageAction(conversationId: string, body: string): P
 
   const result = await sendMessage(id.data, text.data);
   if (!result.ok) return { status: "error", message: result.message };
+  after(() => notifyNewMessage(id.data, userId, text.data));
   refresh();
   return { status: "success" };
 }

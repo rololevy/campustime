@@ -1,5 +1,7 @@
 import "server-only";
 
+import { siteConfig } from "@/config/site";
+
 /**
  * Variables de entorno del servidor. Se leen en cada llamada (no al cargar el
  * módulo) para que una misma imagen Docker sirva en varios entornos.
@@ -44,4 +46,16 @@ export function getTurnstileSecret(): string | null {
 /** Secreto con el que Vercel llama a los cron jobs, o `null` si no está configurado (entonces no corren). */
 export function getCronSecret(): string | null {
   return process.env.CRON_SECRET || null;
+}
+
+/**
+ * Claves VAPID de las notificaciones push (se generan con
+ * `npx web-push generate-vapid-keys`). Sin las dos, las notificaciones quedan
+ * apagadas: la app no ofrece activarlas y el servidor no manda nada.
+ */
+export function getPushConfig(): { publicKey: string; privateKey: string; subject: string } | null {
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject: process.env.VAPID_SUBJECT || `mailto:${siteConfig.contactEmail}` };
 }

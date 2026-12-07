@@ -48,6 +48,7 @@ Respondé por escrito, en la bitácora:
    - reportes y bloqueos;
    - comentarios;
    - certificados de horas enseñadas (lo que dicen y su código);
+   - suscripciones a notificaciones push (la dirección del navegador y sus claves);
    - constancias (el archivo, mientras se revisa, puede tener DNI o legajo);
    - lista de espera.
 
