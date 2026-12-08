@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 
 import { siteConfig } from "@/config/site";
 import { formatCredits } from "@/lib/credits";
@@ -23,45 +23,26 @@ const button =
   "inline-flex h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-medium hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
 
+/** Una sola consulta por pedido para las partes que dependen de la persona. */
+const loadAccount = cache(async () => {
+  const user = await requireMember("/cuenta");
+  const credits = await getMyCredits(user.id, 1);
+  return { user, credits };
+});
+
+/** Lo fijo sale enseguida; solo esperan a la base los datos, las notificaciones y el borrado. */
 export default function AccountPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">Tu cuenta</h1>
-      <Suspense fallback={<p className="text-muted">Cargando…</p>}>
-        <Account />
-      </Suspense>
-    </div>
-  );
-}
 
-async function Account() {
-  const user = await requireMember("/cuenta");
-  const credits = await getMyCredits(user.id, 1);
-
-  return (
-    <div className="space-y-6">
       <section aria-labelledby="datos" className={section}>
         <h2 id="datos" className="font-semibold">
           Tus datos
         </h2>
-        <p className="text-sm text-muted">
-          Entrás con <strong className="text-foreground">{user.email}</strong>. Tu nombre, tus habilidades y tus horarios se editan desde tu{" "}
-          <Link href="/inicio" className={linkClass}>
-            inicio
-          </Link>
-          .
-        </p>
-        <p className="text-sm text-muted">
-          Aceptaste los{" "}
-          <Link href="/terminos" className={linkClass}>
-            Términos
-          </Link>{" "}
-          y la{" "}
-          <Link href="/privacidad" className={linkClass}>
-            Política de privacidad
-          </Link>{" "}
-          (versión {user.termsVersion}).
-        </p>
+        <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+          <YourData />
+        </Suspense>
       </section>
 
       <section aria-labelledby="descargar" className={section}>
@@ -94,7 +75,9 @@ async function Account() {
           Avisos en este dispositivo cuando te escriben o cuando cambia algo en tus clases (pedidos, respuestas, cancelaciones). Se activan por
           separado en cada celular o compu.
         </p>
-        <PushSettings publicKey={getPushConfig()?.publicKey ?? null} />
+        <Suspense fallback={<p className="text-sm text-muted">Revisando este dispositivo…</p>}>
+          <Notifications />
+        </Suspense>
       </section>
 
       <section aria-labelledby="sesion" className={section}>
@@ -111,8 +94,47 @@ async function Account() {
         <p className="text-sm text-muted">
           Podés borrar tu cuenta y tus datos cuando quieras. Si tenés dudas, escribinos a {siteConfig.contactEmail}.
         </p>
-        <DeleteAccount balance={credits ? formatCredits(credits.summary.balance) : null} />
+        <Suspense fallback={null}>
+          <DeleteSection />
+        </Suspense>
       </section>
     </div>
   );
+}
+
+async function YourData() {
+  const { user } = await loadAccount();
+  return (
+    <>
+      <p className="text-sm text-muted">
+        Entrás con <strong className="text-foreground">{user.email}</strong>. Tu nombre, tus habilidades y tus horarios se editan desde tu{" "}
+        <Link href="/inicio" className={linkClass}>
+          inicio
+        </Link>
+        .
+      </p>
+      <p className="text-sm text-muted">
+        Aceptaste los{" "}
+        <Link href="/terminos" className={linkClass}>
+          Términos
+        </Link>{" "}
+        y la{" "}
+        <Link href="/privacidad" className={linkClass}>
+          Política de privacidad
+        </Link>{" "}
+        (versión {user.termsVersion}).
+      </p>
+    </>
+  );
+}
+
+/** La clave pública se lee en cada pedido (no queda fija en el build). */
+async function Notifications() {
+  await loadAccount();
+  return <PushSettings publicKey={getPushConfig()?.publicKey ?? null} />;
+}
+
+async function DeleteSection() {
+  const { credits } = await loadAccount();
+  return <DeleteAccount balance={credits ? formatCredits(credits.summary.balance) : null} />;
 }

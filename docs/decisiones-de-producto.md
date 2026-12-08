@@ -225,7 +225,7 @@ Con throttling real (devtools), en esas páginas:
 
 Durante la beta hay que medir en producción con cuentas reales. Si no alcanza, estos son los primeros candidatos:
 
-- Sacar del `Suspense` los textos fijos. En `/cuenta` y en el chat, el elemento más grande es texto fijo.
+- ~~Sacar del `Suspense` los textos fijos.~~ Hecho (2026-12-07): en `/cuenta` y en el chat, títulos, explicaciones y botones fijos salen en el HTML inicial; solo esperan a la base los datos de la persona, el nombre de la otra persona y los mensajes (una sola consulta por pedido, con `cache` de React).
 - ~~Que el cliente de Supabase (unos 70 KB) se baje solo en el chat.~~ Hecho (2026-12-07): el chat lo importa recién al montarse, así no viaja con la precarga de los links al chat.
 
 ## 12. Beta abierta, invitaciones y métricas (2026-12-08)
