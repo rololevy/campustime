@@ -133,6 +133,21 @@ export const listFeedback = (status: FeedbackStatus) => list<AdminFeedback>("adm
 export const updateFeedback = (id: string, status: FeedbackStatus, reply: string) =>
   rpc<{ notify: string | null; body: string }>("admin_update_feedback", { p_id: id, p_status: status, p_reply: reply || null });
 
+// --- Uso del plan gratuito ------------------------------------------------------
+
+export type Usage = {
+  database_bytes: number;
+  storage_bytes: number | null;
+  active_30d: number | null;
+  sign_ins_24h: number | null;
+  largest_tables: { name: string; bytes: number }[];
+};
+
+export async function getUsage(): Promise<Usage | null> {
+  const result = await rpc<Usage>("admin_usage");
+  return result.ok ? result.value : null;
+}
+
 // --- Créditos ------------------------------------------------------------------------
 
 export type FoundPerson = {
