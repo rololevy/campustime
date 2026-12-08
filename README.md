@@ -76,9 +76,12 @@ docker run -p 3000:3000 -e SUPABASE_URL=... -e SUPABASE_SECRET_KEY=... campustim
 - [x] Completar `dataController`, `contactEmail` y `repositoryUrl` en [`src/config/site.ts`](src/config/site.ts). La política de privacidad los muestra.
 - [ ] Registrar la marca "CampusTime" en el INPI (clases 41, 42 y 45). No es obligatorio para lanzar, pero protege el nombre si el proyecto crece.
 - [ ] Confirmar qué dominio usan los emails de estudiantes en cada universidad registrada y corregir los que no coincidan, con una migración nueva o desde el panel ([migración de referencia](supabase/migrations/20261124120200_reference_institutions.sql)). Ya confirmado: UTN – FRGP (`alumnos.frgp.utn.edu.ar`).
-- [ ] Configurar Turnstile en producción.
+- [x] Configurar Turnstile en producción.
 - [x] En GitHub, activar private vulnerability reporting, CodeQL y push protection de secret scanning.
-- [ ] Proteger la rama `main` para que no se pueda mergear con CI en rojo.
+- [x] Proteger la rama `main` para que no se pueda mergear con CI en rojo (exige los cuatro chequeos de CI, también para admins; sin force push ni borrado).
+- [ ] Cargar `CRON_SECRET` en Vercel (Production) para que salgan los recordatorios de clases.
+- [ ] Revisión legal de los términos y la política de privacidad (consolidar las versiones) y evaluar la inscripción de la base en la AAIP.
+- [ ] Probar la llegada de los mails a casillas institucionales reales y la app en un Android de gama baja.
 
 ## Estructura
 
