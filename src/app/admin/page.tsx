@@ -131,16 +131,16 @@ function Quota({ label, value, shown, limit, limitLabel, level }: { label: strin
   const percent = usagePercent(value, limit);
   return (
     <div className="space-y-2 rounded-2xl border border-border p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-sm text-muted">{label}</dt>
-        <dd className="text-sm tabular-nums">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="space-y-2">
+        <p className="text-sm tabular-nums">
           <strong className="text-base font-semibold">{shown}</strong> de {limitLabel} ({percent} %)
-        </dd>
-      </div>
-      <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
-        <div className={`h-full rounded-full ${LEVEL_STYLES[level].bar}`} style={{ width: `${Math.max(percent, 1)}%` }} />
-      </div>
-      {LEVEL_STYLES[level].note ? <p className="text-sm font-medium">{LEVEL_STYLES[level].note}</p> : null}
+        </p>
+        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
+          <div className={`h-full rounded-full ${LEVEL_STYLES[level].bar}`} style={{ width: `${Math.max(percent, 1)}%` }} />
+        </div>
+        {LEVEL_STYLES[level].note ? <p className="text-sm font-medium">{LEVEL_STYLES[level].note}</p> : null}
+      </dd>
     </div>
   );
 }
