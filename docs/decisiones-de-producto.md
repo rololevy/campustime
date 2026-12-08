@@ -496,3 +496,19 @@ La versión es una fecha y la `2026-12-06` ya estaba usada, así que esta queda 
 - cuánto se guarda.
 
 Se pide aceptarla de nuevo. Las versiones van adelante del calendario porque cada una es una fecha y hubo varios cambios en pocos días; conviene que la revisión legal las consolide en una.
+
+## 21. Uso del plan gratuito en el panel (2026-12-17)
+
+**Qué.** El resumen de `/admin` muestra, para todo el equipo:
+
+- **El tamaño de la base:** límite de 500 MB; el aviso salta a los 400 MB, que es el disparador del plan para pasar a Supabase Pro.
+- **El tamaño de los archivos:** las constancias en revisión, con un límite de 1 GB.
+- **Las personas que entraron en los últimos 30 días:** el límite es de 50.000 por mes.
+- **Los ingresos de las últimas 24 horas:** cada ingreso con código usa uno de los 300 emails diarios de Brevo.
+- **Las 5 tablas más grandes,** para saber qué crece.
+
+Las barras cambian de color cerca del límite y lo dicen en texto.
+
+**Qué no mide.** La transferencia (5 GB por mes), las conexiones en tiempo real (200 a la vez) y los emails de Brevo. Para eso hay un link al uso del proyecto en Supabase y hay que mirar las estadísticas de Brevo.
+
+**Cómo.** La función `admin_usage()` es para el equipo con el segundo paso. Lo de Storage y `auth.users` solo existe en Supabase: en los tests con PGlite vuelve vacío.
